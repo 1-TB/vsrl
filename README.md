@@ -36,7 +36,8 @@ Throughput on one 12-core / 24-thread machine (Ryzen AI Max 390, 30 GB RAM): ~1,
 The scripts expect the repo at `~/vsrl`, with these local, git-ignored folders next to the code:
 
 - `game/`: a copy of the Steam install (a btrfs reflink: `cp -a --reflink=always`) with BepInEx 5.4.23.6
-  (Linux x64) and `VsRl.dll` in `BepInEx/plugins/`. Never mod the Steam install itself.
+  (Linux x64) and `VsRl.dll` in `BepInEx/plugins/` (`mod/BepInEx.cfg` is the config the copies ran with).
+  Never mod the Steam install itself.
 - `py/.venv`: Python 3.13 with `requirements.txt` (CPU torch).
 - `train/`, `runs/`: checkpoints and per-game logs written by the trainer and games.
 
