@@ -1,0 +1,33 @@
+teacher data: 372 episodes found, 1009458 samples kept (min survived 0s)
+0 demo files, 1009458 samples in all, action histogram [177123, 126297, 108833, 83904, 97680, 124108, 104442, 92666, 94405]
+epoch  1: train nll 1.133  val nll 1.020  val acc 0.637
+epoch  2: train nll 0.997  val nll 0.979  val acc 0.647
+epoch  3: train nll 0.964  val nll 0.958  val acc 0.650
+epoch  4: train nll 0.944  val nll 0.941  val acc 0.654
+epoch  5: train nll 0.928  val nll 0.926  val acc 0.659
+epoch  6: train nll 0.915  val nll 0.920  val acc 0.661
+epoch  7: train nll 0.903  val nll 0.908  val acc 0.664
+epoch  8: train nll 0.891  val nll 0.904  val acc 0.667
+epoch  9: train nll 0.879  val nll 0.890  val acc 0.671
+epoch 10: train nll 0.869  val nll 0.887  val acc 0.672
+epoch 11: train nll 0.858  val nll 0.876  val acc 0.677
+epoch 12: train nll 0.848  val nll 0.872  val acc 0.678
+epoch 13: train nll 0.839  val nll 0.862  val acc 0.682
+epoch 14: train nll 0.831  val nll 0.856  val acc 0.681
+epoch 15: train nll 0.823  val nll 0.855  val acc 0.682
+epoch 16: train nll 0.815  val nll 0.843  val acc 0.688
+epoch 17: train nll 0.809  val nll 0.840  val acc 0.690
+epoch 18: train nll 0.803  val nll 0.836  val acc 0.689
+epoch 19: train nll 0.798  val nll 0.835  val acc 0.690
+epoch 20: train nll 0.791  val nll 0.838  val acc 0.690
+epoch 21: train nll 0.787  val nll 0.833  val acc 0.691
+epoch 22: train nll 0.782  val nll 0.823  val acc 0.694
+epoch 23: train nll 0.778  val nll 0.825  val acc 0.694
+epoch 24: train nll 0.773  val nll 0.821  val acc 0.696
+epoch 25: train nll 0.769  val nll 0.826  val acc 0.692
+epoch 26: train nll 0.765  val nll 0.820  val acc 0.696
+epoch 27: train nll 0.762  val nll 0.821  val acc 0.697
+epoch 28: train nll 0.758  val nll 0.814  val acc 0.698
+epoch 29: train nll 0.755  val nll 0.816  val acc 0.698
+epoch 30: train nll 0.752  val nll 0.819  val acc 0.695
+saved /var/home/jordan/vsrl/train/bc6/bc.zip

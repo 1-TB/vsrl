@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# nightcheck <run> [window_M] [compare runs...]: compact progress + health report for an atrain run.
+run=${1:?run}; w=${2:-0.5}; shift 2 2>/dev/null || shift $#
+A=$HOME/vsrl/bin/ana; P=$HOME/vsrl/py/.venv/bin/python
+p=$(cat ~/vsrl/train/$run/pid 2>/dev/null)
+echo "== $(date +%H:%M) $run: running $(kill -0 "$p" 2>/dev/null && echo yes || echo NO), up $(ps -o etime= -p "$p" 2>/dev/null | tr -d ' '), games $(pgrep -c -x VampireSurvivor), errors $(grep -c -E 'Traceback|Error' ~/vsrl/train/$run/train.log)"
+echo "   disk free $(df -h --output=avail ~/vsrl/ | tail -1 | tr -d ' '), mem available $(free -m | awk '/Mem:/ {print $7}') MB, swap used $(free -m | awk '/Swap:/ {print $3}') MB"
+cd /tmp && $P $A/windows.py $run $w 2>&1 | grep -v -i warn | cut -c1-62
+cd ~/vsrl/runs && $P $A/deathlog.py "$run last 10/game" 10 $run-*[0-9].jsonl 2>&1 | sed -n 1,8p
+for r in "$@"; do $P $A/deathlog.py "$r last 10/game" 10 $r-*[0-9].jsonl 2>&1 | sed -n 1,8p; done

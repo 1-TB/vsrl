@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# fzbench <n> <secs>: n headless copies on FlowZ (invincible, idle), then total fps over 20<=t<=900.
+n=$1; secs=$2; cd ~/vsrl; rm -f runs/fb$n-*
+for i in $(seq $n); do VSRL_GOD=1 timeout -k 15 $((secs + 40)) bin/vs-run-flatpak fb$n-$i $secs >/dev/null 2>&1 & done
+sleep $((secs - 15)); cpu=$(top -b -n1 | sed -n 3p | awk '{print "us="$2" sy="$4" id="$8}'); mem=$(free -g | awk '/Mem:/{print $7}')
+wait
+tot=0; for f in runs/fb$n-[0-9]*.jsonl; do [[ $f == *-unity* ]] && continue; v=$(python3 -I -c 'import sys,json
+t=[e for e in map(json.loads,open(sys.argv[1])) if e["ev"]=="tick" and e.get("game")=="GameStatePlaying" and 20<=e.get("t",0)<=900]
+print(sum(e["fps"] for e in t)/len(t) if t else 0)' $f); tot=$(python3 -c "print($tot+$v)"); done
+echo "$n copies: $cpu avail=${mem}GB total_fps=$(printf %.0f $tot) leftover_games=$(pgrep -c VampireSurviv) leftover_sway=$(pgrep -x sway | wc -l)"

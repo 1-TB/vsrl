@@ -1,0 +1,1782 @@
+Using cpu device
+initialised 10 tensors from /var/home/jordan/vsrl/train/bc6/bc.zip
+teacher anchor: 399585 samples from 372 files, coef 1.0 fading to 0 by 5,000,000 steps, 16 minibatches per update
+Logging to /var/home/jordan/vsrl/train/run7/ppo_1
+---------------------------------
+| pool/              |          |
+|    restarts        | 0        |
+|    starved_s       | 0        |
+|    steps           | 14336    |
+|    steps_per_s     | 2.28e+03 |
+| time/              |          |
+|    fps             | 2281     |
+|    iterations      | 1        |
+|    time_elapsed    | 6        |
+|    total_timesteps | 14336    |
+| vs/                |          |
+|    survived_best   | 0        |
+---------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.997         |
+|    nll                  | 0.75          |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 0             |
+|    steps                | 28672         |
+|    steps_per_s          | 1.67e+03      |
+|    train_frac           | 0.11          |
+| rollout/                |               |
+|    ep_len_mean          | 1.87e+03      |
+|    ep_rew_mean          | 37.5          |
+| time/                   |               |
+|    fps                  | 1667          |
+|    iterations           | 2             |
+|    time_elapsed         | 17            |
+|    total_timesteps      | 28672         |
+| train/                  |               |
+|    approx_kl            | 2.4620022e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.766        |
+|    explained_variance   | 0.106         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.219         |
+|    n_updates            | 4             |
+|    policy_gradient_loss | 8.47e-09      |
+|    value_loss           | 0.506         |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 202           |
+|    level_mean           | 3.5           |
+|    levelup_pick0_frac   | 0.8           |
+|    levelup_pick1_frac   | 0.2           |
+|    levelup_pick2_frac   | 0             |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 2.5           |
+|    survived_best        | 191           |
+|    survived_max100      | 191           |
+|    survived_mean        | 186           |
+-------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.994        |
+|    nll                  | 0.745        |
+| pool/                   |              |
+|    actor_frozen         | 1            |
+|    restarts             | 0            |
+|    starved_s            | 0            |
+|    steps                | 43008        |
+|    steps_per_s          | 1.5e+03      |
+|    train_frac           | 0.0864       |
+| rollout/                |              |
+|    ep_len_mean          | 2.4e+03      |
+|    ep_rew_mean          | 48.6         |
+| time/                   |              |
+|    fps                  | 1496         |
+|    iterations           | 3            |
+|    time_elapsed         | 28           |
+|    total_timesteps      | 43008        |
+| train/                  |              |
+|    approx_kl            | 3.742116e-09 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.823       |
+|    explained_variance   | -0.334       |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0236       |
+|    n_updates            | 8            |
+|    policy_gradient_loss | 3.05e-08     |
+|    value_loss           | 0.0717       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 259          |
+|    level_mean           | 3.8          |
+|    levelup_pick0_frac   | 0.857        |
+|    levelup_pick1_frac   | 0.0714       |
+|    levelup_pick2_frac   | 0.0714       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.8          |
+|    survived_best        | 287          |
+|    survived_max100      | 287          |
+|    survived_mean        | 239          |
+------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.991         |
+|    nll                  | 0.73          |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 57344         |
+|    steps_per_s          | 1.37e+03      |
+|    train_frac           | 0.0778        |
+| rollout/                |               |
+|    ep_len_mean          | 2.72e+03      |
+|    ep_rew_mean          | 55.2          |
+| time/                   |               |
+|    fps                  | 1366          |
+|    iterations           | 4             |
+|    time_elapsed         | 41            |
+|    total_timesteps      | 57344         |
+| train/                  |               |
+|    approx_kl            | 3.7570658e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.775        |
+|    explained_variance   | -0.0816       |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0226        |
+|    n_updates            | 12            |
+|    policy_gradient_loss | -9.39e-10     |
+|    value_loss           | 0.0583        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 304           |
+|    level_mean           | 3.93          |
+|    levelup_pick0_frac   | 0.773         |
+|    levelup_pick1_frac   | 0.136         |
+|    levelup_pick2_frac   | 0.0909        |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 2.93          |
+|    survived_best        | 365           |
+|    survived_max100      | 365           |
+|    survived_mean        | 271           |
+-------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.989        |
+|    nll                  | 0.74         |
+| pool/                   |              |
+|    actor_frozen         | 1            |
+|    restarts             | 0            |
+|    starved_s            | 4.31         |
+|    steps                | 71680        |
+|    steps_per_s          | 1.35e+03     |
+|    train_frac           | 0.0713       |
+| rollout/                |              |
+|    ep_len_mean          | 2.7e+03      |
+|    ep_rew_mean          | 56.7         |
+| time/                   |              |
+|    fps                  | 1346         |
+|    iterations           | 5            |
+|    time_elapsed         | 53           |
+|    total_timesteps      | 71680        |
+| train/                  |              |
+|    approx_kl            | 3.415522e-09 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.744       |
+|    explained_variance   | 0.11         |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0384       |
+|    n_updates            | 16           |
+|    policy_gradient_loss | 2.91e-09     |
+|    value_loss           | 0.0868       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 317          |
+|    level_mean           | 4.05         |
+|    levelup_pick0_frac   | 0.724        |
+|    levelup_pick1_frac   | 0.19         |
+|    levelup_pick2_frac   | 0.0862       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 3.05         |
+|    survived_best        | 427          |
+|    survived_max100      | 427          |
+|    survived_mean        | 269          |
+------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.986         |
+|    nll                  | 0.738         |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 86016         |
+|    steps_per_s          | 1.32e+03      |
+|    train_frac           | 0.0705        |
+| rollout/                |               |
+|    ep_len_mean          | 2.62e+03      |
+|    ep_rew_mean          | 55.8          |
+| time/                   |               |
+|    fps                  | 1316          |
+|    iterations           | 6             |
+|    time_elapsed         | 65            |
+|    total_timesteps      | 86016         |
+| train/                  |               |
+|    approx_kl            | 3.9107135e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.793        |
+|    explained_variance   | 0.0828        |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0185        |
+|    n_updates            | 20            |
+|    policy_gradient_loss | 5.62e-09      |
+|    value_loss           | 0.0524        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 317           |
+|    level_mean           | 4.09          |
+|    levelup_pick0_frac   | 0.746         |
+|    levelup_pick1_frac   | 0.169         |
+|    levelup_pick2_frac   | 0.0845        |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 3.09          |
+|    survived_best        | 427           |
+|    survived_max100      | 427           |
+|    survived_mean        | 261           |
+-------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.983         |
+|    nll                  | 0.736         |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 100352        |
+|    steps_per_s          | 1.29e+03      |
+|    train_frac           | 0.0688        |
+| rollout/                |               |
+|    ep_len_mean          | 2.64e+03      |
+|    ep_rew_mean          | 55.4          |
+| time/                   |               |
+|    fps                  | 1286          |
+|    iterations           | 7             |
+|    time_elapsed         | 77            |
+|    total_timesteps      | 100352        |
+| train/                  |               |
+|    approx_kl            | 4.2567763e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.792        |
+|    explained_variance   | -0.0785       |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0178        |
+|    n_updates            | 24            |
+|    policy_gradient_loss | -8.09e-09     |
+|    value_loss           | 0.0485        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 309           |
+|    level_mean           | 4.06          |
+|    levelup_pick0_frac   | 0.714         |
+|    levelup_pick1_frac   | 0.184         |
+|    levelup_pick2_frac   | 0.102         |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 3.06          |
+|    survived_best        | 441           |
+|    survived_max100      | 441           |
+|    survived_mean        | 263           |
+-------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.98          |
+|    nll                  | 0.737         |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 114688        |
+|    steps_per_s          | 1.27e+03      |
+|    train_frac           | 0.0676        |
+| rollout/                |               |
+|    ep_len_mean          | 2.65e+03      |
+|    ep_rew_mean          | 55.3          |
+| time/                   |               |
+|    fps                  | 1269          |
+|    iterations           | 8             |
+|    time_elapsed         | 90            |
+|    total_timesteps      | 114688        |
+| train/                  |               |
+|    approx_kl            | 3.6838514e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.752        |
+|    explained_variance   | -0.00492      |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0375        |
+|    n_updates            | 28            |
+|    policy_gradient_loss | 6.7e-09       |
+|    value_loss           | 0.0694        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 302           |
+|    level_mean           | 4.08          |
+|    levelup_pick0_frac   | 0.685         |
+|    levelup_pick1_frac   | 0.198         |
+|    levelup_pick2_frac   | 0.117         |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 3.08          |
+|    survived_best        | 441           |
+|    survived_max100      | 441           |
+|    survived_mean        | 265           |
+-------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.977         |
+|    nll                  | 0.722         |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 129024        |
+|    steps_per_s          | 1.27e+03      |
+|    train_frac           | 0.0666        |
+| rollout/                |               |
+|    ep_len_mean          | 2.61e+03      |
+|    ep_rew_mean          | 54.8          |
+| time/                   |               |
+|    fps                  | 1266          |
+|    iterations           | 9             |
+|    time_elapsed         | 101           |
+|    total_timesteps      | 129024        |
+| train/                  |               |
+|    approx_kl            | 3.4974619e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.775        |
+|    explained_variance   | 0.0939        |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0259        |
+|    n_updates            | 32            |
+|    policy_gradient_loss | 3.71e-10      |
+|    value_loss           | 0.0593        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 300           |
+|    level_mean           | 4.05          |
+|    levelup_pick0_frac   | 0.664         |
+|    levelup_pick1_frac   | 0.211         |
+|    levelup_pick2_frac   | 0.125         |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 3.05          |
+|    survived_best        | 441           |
+|    survived_max100      | 441           |
+|    survived_mean        | 260           |
+-------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.974         |
+|    nll                  | 0.752         |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 143360        |
+|    steps_per_s          | 1.24e+03      |
+|    train_frac           | 0.0664        |
+| rollout/                |               |
+|    ep_len_mean          | 2.51e+03      |
+|    ep_rew_mean          | 52.7          |
+| time/                   |               |
+|    fps                  | 1240          |
+|    iterations           | 10            |
+|    time_elapsed         | 115           |
+|    total_timesteps      | 143360        |
+| train/                  |               |
+|    approx_kl            | 3.4247591e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.782        |
+|    explained_variance   | 0.0239        |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0239        |
+|    n_updates            | 36            |
+|    policy_gradient_loss | 1.23e-08      |
+|    value_loss           | 0.0628        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 289           |
+|    level_mean           | 3.94          |
+|    levelup_pick0_frac   | 0.68          |
+|    levelup_pick1_frac   | 0.207         |
+|    levelup_pick2_frac   | 0.113         |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 2.94          |
+|    survived_best        | 441           |
+|    survived_max100      | 441           |
+|    survived_mean        | 250           |
+-------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.971         |
+|    nll                  | 0.73          |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 157696        |
+|    steps_per_s          | 1.24e+03      |
+|    train_frac           | 0.0648        |
+| rollout/                |               |
+|    ep_len_mean          | 2.5e+03       |
+|    ep_rew_mean          | 52.4          |
+| time/                   |               |
+|    fps                  | 1235          |
+|    iterations           | 11            |
+|    time_elapsed         | 127           |
+|    total_timesteps      | 157696        |
+| train/                  |               |
+|    approx_kl            | 3.3404604e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.783        |
+|    explained_variance   | 0.057         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0328        |
+|    n_updates            | 40            |
+|    policy_gradient_loss | -1.25e-09     |
+|    value_loss           | 0.0779        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 288           |
+|    level_mean           | 3.93          |
+|    levelup_pick0_frac   | 0.69          |
+|    levelup_pick1_frac   | 0.196         |
+|    levelup_pick2_frac   | 0.114         |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 2.93          |
+|    survived_best        | 441           |
+|    survived_max100      | 441           |
+|    survived_mean        | 250           |
+-------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.968        |
+|    nll                  | 0.724        |
+| pool/                   |              |
+|    actor_frozen         | 1            |
+|    restarts             | 0            |
+|    starved_s            | 4.31         |
+|    steps                | 172032       |
+|    steps_per_s          | 1.22e+03     |
+|    train_frac           | 0.0644       |
+| rollout/                |              |
+|    ep_len_mean          | 2.57e+03     |
+|    ep_rew_mean          | 54.1         |
+| time/                   |              |
+|    fps                  | 1222         |
+|    iterations           | 12           |
+|    time_elapsed         | 140          |
+|    total_timesteps      | 172032       |
+| train/                  |              |
+|    approx_kl            | 3.756213e-09 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.816       |
+|    explained_variance   | -0.0448      |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0148       |
+|    n_updates            | 44           |
+|    policy_gradient_loss | -6.01e-09    |
+|    value_loss           | 0.041        |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 299          |
+|    level_mean           | 3.98         |
+|    levelup_pick0_frac   | 0.659        |
+|    levelup_pick1_frac   | 0.212        |
+|    levelup_pick2_frac   | 0.128        |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.98         |
+|    survived_best        | 441          |
+|    survived_max100      | 441          |
+|    survived_mean        | 256          |
+------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.966         |
+|    nll                  | 0.73          |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 186368        |
+|    steps_per_s          | 1.22e+03      |
+|    train_frac           | 0.0641        |
+| rollout/                |               |
+|    ep_len_mean          | 2.55e+03      |
+|    ep_rew_mean          | 53.4          |
+| time/                   |               |
+|    fps                  | 1224          |
+|    iterations           | 13            |
+|    time_elapsed         | 152           |
+|    total_timesteps      | 186368        |
+| train/                  |               |
+|    approx_kl            | 4.2614943e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.807        |
+|    explained_variance   | 0.0831        |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0359        |
+|    n_updates            | 48            |
+|    policy_gradient_loss | 4.74e-09      |
+|    value_loss           | 0.0657        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 295           |
+|    level_mean           | 3.94          |
+|    levelup_pick0_frac   | 0.66          |
+|    levelup_pick1_frac   | 0.213         |
+|    levelup_pick2_frac   | 0.127         |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 2.94          |
+|    survived_best        | 441           |
+|    survived_max100      | 441           |
+|    survived_mean        | 254           |
+-------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.963         |
+|    nll                  | 0.725         |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 200704        |
+|    steps_per_s          | 1.23e+03      |
+|    train_frac           | 0.0642        |
+| rollout/                |               |
+|    ep_len_mean          | 2.52e+03      |
+|    ep_rew_mean          | 52.2          |
+| time/                   |               |
+|    fps                  | 1225          |
+|    iterations           | 14            |
+|    time_elapsed         | 163           |
+|    total_timesteps      | 200704        |
+| train/                  |               |
+|    approx_kl            | 3.3929268e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.749        |
+|    explained_variance   | 0.0662        |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0242        |
+|    n_updates            | 52            |
+|    policy_gradient_loss | 3.93e-10      |
+|    value_loss           | 0.0624        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 286           |
+|    level_mean           | 3.86          |
+|    levelup_pick0_frac   | 0.665         |
+|    levelup_pick1_frac   | 0.212         |
+|    levelup_pick2_frac   | 0.123         |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 2.86          |
+|    survived_best        | 441           |
+|    survived_max100      | 441           |
+|    survived_mean        | 251           |
+-------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.96         |
+|    nll                  | 0.735        |
+| pool/                   |              |
+|    actor_frozen         | 1            |
+|    restarts             | 0            |
+|    starved_s            | 4.31         |
+|    steps                | 215040       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0643       |
+| rollout/                |              |
+|    ep_len_mean          | 2.48e+03     |
+|    ep_rew_mean          | 51.5         |
+| time/                   |              |
+|    fps                  | 1228         |
+|    iterations           | 15           |
+|    time_elapsed         | 175          |
+|    total_timesteps      | 215040       |
+| train/                  |              |
+|    approx_kl            | 2.910383e-09 |
+|    clip_fraction        | 0            |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.796       |
+|    explained_variance   | 0.153        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0283       |
+|    n_updates            | 56           |
+|    policy_gradient_loss | -1.49e-08    |
+|    value_loss           | 0.0748       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 284          |
+|    level_mean           | 3.84         |
+|    levelup_pick0_frac   | 0.667        |
+|    levelup_pick1_frac   | 0.215        |
+|    levelup_pick2_frac   | 0.119        |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.84         |
+|    survived_best        | 441          |
+|    survived_max100      | 441          |
+|    survived_mean        | 247          |
+------------------------------------------
+-------------------------------------------
+| bc/                     |               |
+|    coef                 | 0.957         |
+|    nll                  | 0.73          |
+| pool/                   |               |
+|    actor_frozen         | 1             |
+|    restarts             | 0             |
+|    starved_s            | 4.31          |
+|    steps                | 229376        |
+|    steps_per_s          | 1.23e+03      |
+|    train_frac           | 0.0644        |
+| rollout/                |               |
+|    ep_len_mean          | 2.5e+03       |
+|    ep_rew_mean          | 52            |
+| time/                   |               |
+|    fps                  | 1226          |
+|    iterations           | 16            |
+|    time_elapsed         | 186           |
+|    total_timesteps      | 229376        |
+| train/                  |               |
+|    approx_kl            | 3.7571795e-09 |
+|    clip_fraction        | 0             |
+|    clip_range           | 0.2           |
+|    entropy_loss         | -0.794        |
+|    explained_variance   | 0.198         |
+|    learning_rate        | 0.0001        |
+|    loss                 | 0.0239        |
+|    n_updates            | 60            |
+|    policy_gradient_loss | 1.35e-09      |
+|    value_loss           | 0.0508        |
+| vs/                     |               |
+|    died_frac            | 1             |
+|    kills_mean           | 286           |
+|    level_mean           | 3.88          |
+|    levelup_pick0_frac   | 0.674         |
+|    levelup_pick1_frac   | 0.215         |
+|    levelup_pick2_frac   | 0.112         |
+|    levelup_pick3_frac   | 0             |
+|    levelups_per_run     | 2.88          |
+|    survived_best        | 441           |
+|    survived_max100      | 441           |
+|    survived_mean        | 249           |
+-------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.954        |
+|    nll                  | 0.731        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 4.31         |
+|    steps                | 243712       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0656       |
+| rollout/                |              |
+|    ep_len_mean          | 2.57e+03     |
+|    ep_rew_mean          | 54           |
+| time/                   |              |
+|    fps                  | 1226         |
+|    iterations           | 17           |
+|    time_elapsed         | 198          |
+|    total_timesteps      | 243712       |
+| train/                  |              |
+|    approx_kl            | 0.0027236464 |
+|    clip_fraction        | 0.0166       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.784       |
+|    explained_variance   | 0.138        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0121       |
+|    n_updates            | 64           |
+|    policy_gradient_loss | -0.00313     |
+|    value_loss           | 0.0542       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 300          |
+|    level_mean           | 3.97         |
+|    levelup_pick0_frac   | 0.686        |
+|    levelup_pick1_frac   | 0.212        |
+|    levelup_pick2_frac   | 0.102        |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.97         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 256          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.951        |
+|    nll                  | 0.743        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 4.31         |
+|    steps                | 258048       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0669       |
+| rollout/                |              |
+|    ep_len_mean          | 2.56e+03     |
+|    ep_rew_mean          | 53.9         |
+| time/                   |              |
+|    fps                  | 1231         |
+|    iterations           | 18           |
+|    time_elapsed         | 209          |
+|    total_timesteps      | 258048       |
+| train/                  |              |
+|    approx_kl            | 0.0031342846 |
+|    clip_fraction        | 0.0219       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.75        |
+|    explained_variance   | 0.248        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0284       |
+|    n_updates            | 68           |
+|    policy_gradient_loss | -0.00301     |
+|    value_loss           | 0.0767       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 299          |
+|    level_mean           | 3.97         |
+|    levelup_pick0_frac   | 0.685        |
+|    levelup_pick1_frac   | 0.207        |
+|    levelup_pick2_frac   | 0.107        |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.97         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 255          |
+------------------------------------------
+-----------------------------------------
+| bc/                     |             |
+|    coef                 | 0.948       |
+|    nll                  | 0.736       |
+| pool/                   |             |
+|    actor_frozen         | 0           |
+|    restarts             | 0           |
+|    starved_s            | 4.31        |
+|    steps                | 272384      |
+|    steps_per_s          | 1.23e+03    |
+|    train_frac           | 0.0681      |
+| rollout/                |             |
+|    ep_len_mean          | 2.57e+03    |
+|    ep_rew_mean          | 53.5        |
+| time/                   |             |
+|    fps                  | 1229        |
+|    iterations           | 19          |
+|    time_elapsed         | 221         |
+|    total_timesteps      | 272384      |
+| train/                  |             |
+|    approx_kl            | 0.002405028 |
+|    clip_fraction        | 0.0141      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -0.764      |
+|    explained_variance   | 0.229       |
+|    learning_rate        | 0.0001      |
+|    loss                 | 0.00251     |
+|    n_updates            | 72          |
+|    policy_gradient_loss | -0.00364    |
+|    value_loss           | 0.0379      |
+| vs/                     |             |
+|    died_frac            | 1           |
+|    kills_mean           | 293         |
+|    level_mean           | 3.94        |
+|    levelup_pick0_frac   | 0.701       |
+|    levelup_pick1_frac   | 0.198       |
+|    levelup_pick2_frac   | 0.101       |
+|    levelup_pick3_frac   | 0           |
+|    levelups_per_run     | 2.94        |
+|    survived_best        | 510         |
+|    survived_max100      | 510         |
+|    survived_mean        | 256         |
+-----------------------------------------
+-----------------------------------------
+| bc/                     |             |
+|    coef                 | 0.946       |
+|    nll                  | 0.73        |
+| pool/                   |             |
+|    actor_frozen         | 0           |
+|    restarts             | 0           |
+|    starved_s            | 4.31        |
+|    steps                | 286720      |
+|    steps_per_s          | 1.23e+03    |
+|    train_frac           | 0.069       |
+| rollout/                |             |
+|    ep_len_mean          | 2.56e+03    |
+|    ep_rew_mean          | 53.2        |
+| time/                   |             |
+|    fps                  | 1226        |
+|    iterations           | 20          |
+|    time_elapsed         | 233         |
+|    total_timesteps      | 286720      |
+| train/                  |             |
+|    approx_kl            | 0.003664042 |
+|    clip_fraction        | 0.0277      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -0.765      |
+|    explained_variance   | 0.236       |
+|    learning_rate        | 0.0001      |
+|    loss                 | 0.0187      |
+|    n_updates            | 76          |
+|    policy_gradient_loss | -0.00343    |
+|    value_loss           | 0.0746      |
+| vs/                     |             |
+|    died_frac            | 1           |
+|    kills_mean           | 291         |
+|    level_mean           | 3.91        |
+|    levelup_pick0_frac   | 0.694       |
+|    levelup_pick1_frac   | 0.206       |
+|    levelup_pick2_frac   | 0.0997      |
+|    levelup_pick3_frac   | 0           |
+|    levelups_per_run     | 2.91        |
+|    survived_best        | 510         |
+|    survived_max100      | 510         |
+|    survived_mean        | 255         |
+-----------------------------------------
+-----------------------------------------
+| bc/                     |             |
+|    coef                 | 0.943       |
+|    nll                  | 0.736       |
+| pool/                   |             |
+|    actor_frozen         | 0           |
+|    restarts             | 0           |
+|    starved_s            | 4.59        |
+|    steps                | 301056      |
+|    steps_per_s          | 1.22e+03    |
+|    train_frac           | 0.0696      |
+| rollout/                |             |
+|    ep_len_mean          | 2.52e+03    |
+|    ep_rew_mean          | 52.4        |
+| time/                   |             |
+|    fps                  | 1222        |
+|    iterations           | 21          |
+|    time_elapsed         | 246         |
+|    total_timesteps      | 301056      |
+| train/                  |             |
+|    approx_kl            | 0.005243089 |
+|    clip_fraction        | 0.0486      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -0.781      |
+|    explained_variance   | 0.256       |
+|    learning_rate        | 0.0001      |
+|    loss                 | 0.02        |
+|    n_updates            | 80          |
+|    policy_gradient_loss | -0.00489    |
+|    value_loss           | 0.0844      |
+| vs/                     |             |
+|    died_frac            | 1           |
+|    kills_mean           | 285         |
+|    level_mean           | 3.89        |
+|    levelup_pick0_frac   | 0.696       |
+|    levelup_pick1_frac   | 0.201       |
+|    levelup_pick2_frac   | 0.104       |
+|    levelup_pick3_frac   | 0           |
+|    levelups_per_run     | 2.89        |
+|    survived_best        | 510         |
+|    survived_max100      | 510         |
+|    survived_mean        | 251         |
+-----------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.94         |
+|    nll                  | 0.733        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 4.59         |
+|    steps                | 315392       |
+|    steps_per_s          | 1.22e+03     |
+|    train_frac           | 0.0701       |
+| rollout/                |              |
+|    ep_len_mean          | 2.5e+03      |
+|    ep_rew_mean          | 51.5         |
+| time/                   |              |
+|    fps                  | 1221         |
+|    iterations           | 22           |
+|    time_elapsed         | 258          |
+|    total_timesteps      | 315392       |
+| train/                  |              |
+|    approx_kl            | 0.0032499342 |
+|    clip_fraction        | 0.027        |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.803       |
+|    explained_variance   | 0.266        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0167       |
+|    n_updates            | 84           |
+|    policy_gradient_loss | -0.00286     |
+|    value_loss           | 0.0653       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 280          |
+|    level_mean           | 3.83         |
+|    levelup_pick0_frac   | 0.714        |
+|    levelup_pick1_frac   | 0.187        |
+|    levelup_pick2_frac   | 0.0989       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.83         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 249          |
+------------------------------------------
+-----------------------------------------
+| bc/                     |             |
+|    coef                 | 0.937       |
+|    nll                  | 0.737       |
+| pool/                   |             |
+|    actor_frozen         | 0           |
+|    restarts             | 0           |
+|    starved_s            | 4.7         |
+|    steps                | 329728      |
+|    steps_per_s          | 1.23e+03    |
+|    train_frac           | 0.0708      |
+| rollout/                |             |
+|    ep_len_mean          | 2.49e+03    |
+|    ep_rew_mean          | 51.6        |
+| time/                   |             |
+|    fps                  | 1226        |
+|    iterations           | 23          |
+|    time_elapsed         | 268         |
+|    total_timesteps      | 329728      |
+| train/                  |             |
+|    approx_kl            | 0.005098183 |
+|    clip_fraction        | 0.0383      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -0.762      |
+|    explained_variance   | 0.236       |
+|    learning_rate        | 0.0001      |
+|    loss                 | 0.0352      |
+|    n_updates            | 88          |
+|    policy_gradient_loss | -0.00397    |
+|    value_loss           | 0.099       |
+| vs/                     |             |
+|    died_frac            | 1           |
+|    kills_mean           | 282         |
+|    level_mean           | 3.83        |
+|    levelup_pick0_frac   | 0.7         |
+|    levelup_pick1_frac   | 0.208       |
+|    levelup_pick2_frac   | 0.0919      |
+|    levelup_pick3_frac   | 0           |
+|    levelups_per_run     | 2.83        |
+|    survived_best        | 510         |
+|    survived_max100      | 510         |
+|    survived_mean        | 248         |
+-----------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.934        |
+|    nll                  | 0.736        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 4.7          |
+|    steps                | 344064       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0719       |
+| rollout/                |              |
+|    ep_len_mean          | 2.51e+03     |
+|    ep_rew_mean          | 52.1         |
+| time/                   |              |
+|    fps                  | 1227         |
+|    iterations           | 24           |
+|    time_elapsed         | 280          |
+|    total_timesteps      | 344064       |
+| train/                  |              |
+|    approx_kl            | 0.0039916486 |
+|    clip_fraction        | 0.0347       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.756       |
+|    explained_variance   | 0.36         |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0229       |
+|    n_updates            | 92           |
+|    policy_gradient_loss | -0.00385     |
+|    value_loss           | 0.0685       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 285          |
+|    level_mean           | 3.87         |
+|    levelup_pick0_frac   | 0.693        |
+|    levelup_pick1_frac   | 0.213        |
+|    levelup_pick2_frac   | 0.0941       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.87         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 250          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.931        |
+|    nll                  | 0.719        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 4.7          |
+|    steps                | 358400       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0725       |
+| rollout/                |              |
+|    ep_len_mean          | 2.49e+03     |
+|    ep_rew_mean          | 51.8         |
+| time/                   |              |
+|    fps                  | 1226         |
+|    iterations           | 25           |
+|    time_elapsed         | 292          |
+|    total_timesteps      | 358400       |
+| train/                  |              |
+|    approx_kl            | 0.0032081832 |
+|    clip_fraction        | 0.0363       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.799       |
+|    explained_variance   | 0.37         |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0121       |
+|    n_updates            | 96           |
+|    policy_gradient_loss | -0.00371     |
+|    value_loss           | 0.0603       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 283          |
+|    level_mean           | 3.85         |
+|    levelup_pick0_frac   | 0.712        |
+|    levelup_pick1_frac   | 0.196        |
+|    levelup_pick2_frac   | 0.0912       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.85         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 249          |
+------------------------------------------
+-----------------------------------------
+| bc/                     |             |
+|    coef                 | 0.928       |
+|    nll                  | 0.73        |
+| pool/                   |             |
+|    actor_frozen         | 0           |
+|    restarts             | 0           |
+|    starved_s            | 4.7         |
+|    steps                | 372736      |
+|    steps_per_s          | 1.23e+03    |
+|    train_frac           | 0.0729      |
+| rollout/                |             |
+|    ep_len_mean          | 2.5e+03     |
+|    ep_rew_mean          | 52          |
+| time/                   |             |
+|    fps                  | 1229        |
+|    iterations           | 26          |
+|    time_elapsed         | 303         |
+|    total_timesteps      | 372736      |
+| train/                  |             |
+|    approx_kl            | 0.004360822 |
+|    clip_fraction        | 0.0344      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -0.777      |
+|    explained_variance   | 0.319       |
+|    learning_rate        | 0.0001      |
+|    loss                 | 0.0134      |
+|    n_updates            | 100         |
+|    policy_gradient_loss | -0.00371    |
+|    value_loss           | 0.0615      |
+| vs/                     |             |
+|    died_frac            | 1           |
+|    kills_mean           | 286         |
+|    level_mean           | 3.85        |
+|    levelup_pick0_frac   | 0.723       |
+|    levelup_pick1_frac   | 0.182       |
+|    levelup_pick2_frac   | 0.0947      |
+|    levelup_pick3_frac   | 0           |
+|    levelups_per_run     | 2.85        |
+|    survived_best        | 510         |
+|    survived_max100      | 510         |
+|    survived_mean        | 249         |
+-----------------------------------------
+-----------------------------------------
+| bc/                     |             |
+|    coef                 | 0.925       |
+|    nll                  | 0.738       |
+| pool/                   |             |
+|    actor_frozen         | 0           |
+|    restarts             | 0           |
+|    starved_s            | 6.1         |
+|    steps                | 387072      |
+|    steps_per_s          | 1.23e+03    |
+|    train_frac           | 0.0737      |
+| rollout/                |             |
+|    ep_len_mean          | 2.56e+03    |
+|    ep_rew_mean          | 53.4        |
+| time/                   |             |
+|    fps                  | 1227        |
+|    iterations           | 27          |
+|    time_elapsed         | 315         |
+|    total_timesteps      | 387072      |
+| train/                  |             |
+|    approx_kl            | 0.004935723 |
+|    clip_fraction        | 0.0315      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -0.76       |
+|    explained_variance   | 0.372       |
+|    learning_rate        | 0.0001      |
+|    loss                 | 0.0176      |
+|    n_updates            | 104         |
+|    policy_gradient_loss | -0.00536    |
+|    value_loss           | 0.0705      |
+| vs/                     |             |
+|    died_frac            | 1           |
+|    kills_mean           | 293         |
+|    level_mean           | 3.93        |
+|    levelup_pick0_frac   | 0.703       |
+|    levelup_pick1_frac   | 0.198       |
+|    levelup_pick2_frac   | 0.099       |
+|    levelup_pick3_frac   | 0           |
+|    levelups_per_run     | 2.93        |
+|    survived_best        | 510         |
+|    survived_max100      | 510         |
+|    survived_mean        | 255         |
+-----------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.923        |
+|    nll                  | 0.725        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 6.1          |
+|    steps                | 401408       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.074        |
+| rollout/                |              |
+|    ep_len_mean          | 2.54e+03     |
+|    ep_rew_mean          | 53.2         |
+| time/                   |              |
+|    fps                  | 1229         |
+|    iterations           | 28           |
+|    time_elapsed         | 326          |
+|    total_timesteps      | 401408       |
+| train/                  |              |
+|    approx_kl            | 0.0028752363 |
+|    clip_fraction        | 0.0345       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.764       |
+|    explained_variance   | 0.307        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0332       |
+|    n_updates            | 108          |
+|    policy_gradient_loss | -0.00339     |
+|    value_loss           | 0.0975       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 291          |
+|    level_mean           | 3.94         |
+|    levelup_pick0_frac   | 0.701        |
+|    levelup_pick1_frac   | 0.194        |
+|    levelup_pick2_frac   | 0.105        |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.94         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 254          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.92         |
+|    nll                  | 0.742        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 6.1          |
+|    steps                | 415744       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0747       |
+| rollout/                |              |
+|    ep_len_mean          | 2.54e+03     |
+|    ep_rew_mean          | 52.8         |
+| time/                   |              |
+|    fps                  | 1228         |
+|    iterations           | 29           |
+|    time_elapsed         | 338          |
+|    total_timesteps      | 415744       |
+| train/                  |              |
+|    approx_kl            | 0.0023761478 |
+|    clip_fraction        | 0.0297       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.767       |
+|    explained_variance   | 0.34         |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0242       |
+|    n_updates            | 112          |
+|    policy_gradient_loss | -0.00348     |
+|    value_loss           | 0.0696       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 288          |
+|    level_mean           | 3.91         |
+|    levelup_pick0_frac   | 0.708        |
+|    levelup_pick1_frac   | 0.192        |
+|    levelup_pick2_frac   | 0.0997       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.91         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 253          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.917        |
+|    nll                  | 0.726        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 6.1          |
+|    steps                | 430080       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0749       |
+| rollout/                |              |
+|    ep_len_mean          | 2.54e+03     |
+|    ep_rew_mean          | 52.5         |
+| time/                   |              |
+|    fps                  | 1230         |
+|    iterations           | 30           |
+|    time_elapsed         | 349          |
+|    total_timesteps      | 430080       |
+| train/                  |              |
+|    approx_kl            | 0.0037089456 |
+|    clip_fraction        | 0.0212       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.795       |
+|    explained_variance   | 0.427        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0158       |
+|    n_updates            | 116          |
+|    policy_gradient_loss | -0.00415     |
+|    value_loss           | 0.0788       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 285          |
+|    level_mean           | 3.91         |
+|    levelup_pick0_frac   | 0.722        |
+|    levelup_pick1_frac   | 0.189        |
+|    levelup_pick2_frac   | 0.0893       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 2.91         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 253          |
+------------------------------------------
+-----------------------------------------
+| bc/                     |             |
+|    coef                 | 0.914       |
+|    nll                  | 0.728       |
+| pool/                   |             |
+|    actor_frozen         | 0           |
+|    restarts             | 0           |
+|    starved_s            | 6.1         |
+|    steps                | 444416      |
+|    steps_per_s          | 1.23e+03    |
+|    train_frac           | 0.0755      |
+| rollout/                |             |
+|    ep_len_mean          | 2.54e+03    |
+|    ep_rew_mean          | 52.8        |
+| time/                   |             |
+|    fps                  | 1227        |
+|    iterations           | 31          |
+|    time_elapsed         | 362         |
+|    total_timesteps      | 444416      |
+| train/                  |             |
+|    approx_kl            | 0.003974986 |
+|    clip_fraction        | 0.0334      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -0.821      |
+|    explained_variance   | 0.489       |
+|    learning_rate        | 0.0001      |
+|    loss                 | 0.0248      |
+|    n_updates            | 120         |
+|    policy_gradient_loss | -0.00351    |
+|    value_loss           | 0.0662      |
+| vs/                     |             |
+|    died_frac            | 1           |
+|    kills_mean           | 289         |
+|    level_mean           | 3.93        |
+|    levelup_pick0_frac   | 0.734       |
+|    levelup_pick1_frac   | 0.181       |
+|    levelup_pick2_frac   | 0.0853      |
+|    levelup_pick3_frac   | 0           |
+|    levelups_per_run     | 2.93        |
+|    survived_best        | 510         |
+|    survived_max100      | 510         |
+|    survived_mean        | 253         |
+-----------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.911        |
+|    nll                  | 0.737        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 8.47         |
+|    steps                | 458752       |
+|    steps_per_s          | 1.22e+03     |
+|    train_frac           | 0.0757       |
+| rollout/                |              |
+|    ep_len_mean          | 2.59e+03     |
+|    ep_rew_mean          | 54.8         |
+| time/                   |              |
+|    fps                  | 1224         |
+|    iterations           | 32           |
+|    time_elapsed         | 374          |
+|    total_timesteps      | 458752       |
+| train/                  |              |
+|    approx_kl            | 0.0033201233 |
+|    clip_fraction        | 0.0212       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.768       |
+|    explained_variance   | 0.451        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0234       |
+|    n_updates            | 124          |
+|    policy_gradient_loss | -0.00288     |
+|    value_loss           | 0.0687       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 304          |
+|    level_mean           | 4.05         |
+|    levelup_pick0_frac   | 0.728        |
+|    levelup_pick1_frac   | 0.184        |
+|    levelup_pick2_frac   | 0.0885       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 3.05         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 258          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.908        |
+|    nll                  | 0.734        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 8.47         |
+|    steps                | 473088       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0758       |
+| rollout/                |              |
+|    ep_len_mean          | 2.6e+03      |
+|    ep_rew_mean          | 55.1         |
+| time/                   |              |
+|    fps                  | 1225         |
+|    iterations           | 33           |
+|    time_elapsed         | 386          |
+|    total_timesteps      | 473088       |
+| train/                  |              |
+|    approx_kl            | 0.0043054568 |
+|    clip_fraction        | 0.0382       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.75        |
+|    explained_variance   | 0.447        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0283       |
+|    n_updates            | 128          |
+|    policy_gradient_loss | -0.00362     |
+|    value_loss           | 0.085        |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 303          |
+|    level_mean           | 4.06         |
+|    levelup_pick0_frac   | 0.722        |
+|    levelup_pick1_frac   | 0.19         |
+|    levelup_pick2_frac   | 0.0882       |
+|    levelup_pick3_frac   | 0            |
+|    levelups_per_run     | 3.06         |
+|    survived_best        | 510          |
+|    survived_max100      | 510          |
+|    survived_mean        | 259          |
+------------------------------------------
+-----------------------------------------
+| bc/                     |             |
+|    coef                 | 0.905       |
+|    nll                  | 0.736       |
+| pool/                   |             |
+|    actor_frozen         | 0           |
+|    restarts             | 0           |
+|    starved_s            | 8.47        |
+|    steps                | 487424      |
+|    steps_per_s          | 1.22e+03    |
+|    train_frac           | 0.0761      |
+| rollout/                |             |
+|    ep_len_mean          | 2.59e+03    |
+|    ep_rew_mean          | 54.5        |
+| time/                   |             |
+|    fps                  | 1223        |
+|    iterations           | 34          |
+|    time_elapsed         | 398         |
+|    total_timesteps      | 487424      |
+| train/                  |             |
+|    approx_kl            | 0.003638253 |
+|    clip_fraction        | 0.0316      |
+|    clip_range           | 0.2         |
+|    entropy_loss         | -0.778      |
+|    explained_variance   | 0.345       |
+|    learning_rate        | 0.0001      |
+|    loss                 | 0.0244      |
+|    n_updates            | 132         |
+|    policy_gradient_loss | -0.00372    |
+|    value_loss           | 0.0693      |
+| vs/                     |             |
+|    died_frac            | 1           |
+|    kills_mean           | 298         |
+|    level_mean           | 4.03        |
+|    levelup_pick0_frac   | 0.723       |
+|    levelup_pick1_frac   | 0.188       |
+|    levelup_pick2_frac   | 0.0891      |
+|    levelup_pick3_frac   | 0           |
+|    levelups_per_run     | 3.03        |
+|    survived_best        | 510         |
+|    survived_max100      | 510         |
+|    survived_mean        | 258         |
+-----------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.903        |
+|    nll                  | 0.735        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 9.86         |
+|    steps                | 501760       |
+|    steps_per_s          | 1.22e+03     |
+|    train_frac           | 0.0762       |
+| rollout/                |              |
+|    ep_len_mean          | 2.56e+03     |
+|    ep_rew_mean          | 53.5         |
+| time/                   |              |
+|    fps                  | 1220         |
+|    iterations           | 35           |
+|    time_elapsed         | 411          |
+|    total_timesteps      | 501760       |
+| train/                  |              |
+|    approx_kl            | 0.0029662906 |
+|    clip_fraction        | 0.024        |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.773       |
+|    explained_variance   | 0.463        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.00773      |
+|    n_updates            | 136          |
+|    policy_gradient_loss | -0.00353     |
+|    value_loss           | 0.0619       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 289          |
+|    level_mean           | 3.98         |
+|    levelup_pick0_frac   | 0.705        |
+|    levelup_pick1_frac   | 0.201        |
+|    levelup_pick2_frac   | 0.0906       |
+|    levelup_pick3_frac   | 0.00336      |
+|    levelups_per_run     | 2.98         |
+|    survived_best        | 510          |
+|    survived_max100      | 433          |
+|    survived_mean        | 256          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.9          |
+|    nll                  | 0.738        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 9.86         |
+|    steps                | 516096       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0763       |
+| rollout/                |              |
+|    ep_len_mean          | 2.55e+03     |
+|    ep_rew_mean          | 53.5         |
+| time/                   |              |
+|    fps                  | 1225         |
+|    iterations           | 36           |
+|    time_elapsed         | 421          |
+|    total_timesteps      | 516096       |
+| train/                  |              |
+|    approx_kl            | 0.0046573556 |
+|    clip_fraction        | 0.0275       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.739       |
+|    explained_variance   | 0.362        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0361       |
+|    n_updates            | 140          |
+|    policy_gradient_loss | -0.00424     |
+|    value_loss           | 0.12         |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 291          |
+|    level_mean           | 3.98         |
+|    levelup_pick0_frac   | 0.701        |
+|    levelup_pick1_frac   | 0.208        |
+|    levelup_pick2_frac   | 0.0872       |
+|    levelup_pick3_frac   | 0.00336      |
+|    levelups_per_run     | 2.98         |
+|    survived_best        | 510          |
+|    survived_max100      | 433          |
+|    survived_mean        | 254          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.897        |
+|    nll                  | 0.745        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 9.86         |
+|    steps                | 530432       |
+|    steps_per_s          | 1.22e+03     |
+|    train_frac           | 0.0769       |
+| rollout/                |              |
+|    ep_len_mean          | 2.55e+03     |
+|    ep_rew_mean          | 53.6         |
+| time/                   |              |
+|    fps                  | 1224         |
+|    iterations           | 37           |
+|    time_elapsed         | 433          |
+|    total_timesteps      | 530432       |
+| train/                  |              |
+|    approx_kl            | 0.0031097438 |
+|    clip_fraction        | 0.0187       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.761       |
+|    explained_variance   | 0.551        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0197       |
+|    n_updates            | 144          |
+|    policy_gradient_loss | -0.00386     |
+|    value_loss           | 0.0647       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 293          |
+|    level_mean           | 4            |
+|    levelup_pick0_frac   | 0.697        |
+|    levelup_pick1_frac   | 0.21         |
+|    levelup_pick2_frac   | 0.09         |
+|    levelup_pick3_frac   | 0.00333      |
+|    levelups_per_run     | 3            |
+|    survived_best        | 510          |
+|    survived_max100      | 433          |
+|    survived_mean        | 254          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.894        |
+|    nll                  | 0.745        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 9.86         |
+|    steps                | 544768       |
+|    steps_per_s          | 1.22e+03     |
+|    train_frac           | 0.077        |
+| rollout/                |              |
+|    ep_len_mean          | 2.55e+03     |
+|    ep_rew_mean          | 54           |
+| time/                   |              |
+|    fps                  | 1223         |
+|    iterations           | 38           |
+|    time_elapsed         | 445          |
+|    total_timesteps      | 544768       |
+| train/                  |              |
+|    approx_kl            | 0.0031151306 |
+|    clip_fraction        | 0.0314       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.775       |
+|    explained_variance   | 0.492        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0171       |
+|    n_updates            | 148          |
+|    policy_gradient_loss | -0.00406     |
+|    value_loss           | 0.0727       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 297          |
+|    level_mean           | 4.03         |
+|    levelup_pick0_frac   | 0.693        |
+|    levelup_pick1_frac   | 0.211        |
+|    levelup_pick2_frac   | 0.0924       |
+|    levelup_pick3_frac   | 0.0033       |
+|    levelups_per_run     | 3.03         |
+|    survived_best        | 510          |
+|    survived_max100      | 433          |
+|    survived_mean        | 254          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.891        |
+|    nll                  | 0.722        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 9.86         |
+|    steps                | 559104       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0772       |
+| rollout/                |              |
+|    ep_len_mean          | 2.59e+03     |
+|    ep_rew_mean          | 55.1         |
+| time/                   |              |
+|    fps                  | 1227         |
+|    iterations           | 39           |
+|    time_elapsed         | 455          |
+|    total_timesteps      | 559104       |
+| train/                  |              |
+|    approx_kl            | 0.0032337331 |
+|    clip_fraction        | 0.0398       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.78        |
+|    explained_variance   | 0.493        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0325       |
+|    n_updates            | 152          |
+|    policy_gradient_loss | -0.00381     |
+|    value_loss           | 0.0919       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 303          |
+|    level_mean           | 4.11         |
+|    levelup_pick0_frac   | 0.682        |
+|    levelup_pick1_frac   | 0.215        |
+|    levelup_pick2_frac   | 0.0997       |
+|    levelup_pick3_frac   | 0.00322      |
+|    levelups_per_run     | 3.11         |
+|    survived_best        | 510          |
+|    survived_max100      | 433          |
+|    survived_mean        | 258          |
+------------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.888        |
+|    nll                  | 0.736        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 9.86         |
+|    steps                | 573440       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0778       |
+| rollout/                |              |
+|    ep_len_mean          | 2.59e+03     |
+|    ep_rew_mean          | 55           |
+| time/                   |              |
+|    fps                  | 1230         |
+|    iterations           | 40           |
+|    time_elapsed         | 465          |
+|    total_timesteps      | 573440       |
+| train/                  |              |
+|    approx_kl            | 0.0032763397 |
+|    clip_fraction        | 0.0304       |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.763       |
+|    explained_variance   | 0.579        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0282       |
+|    n_updates            | 156          |
+|    policy_gradient_loss | -0.00343     |
+|    value_loss           | 0.0803       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 302          |
+|    level_mean           | 4.11         |
+|    levelup_pick0_frac   | 0.682        |
+|    levelup_pick1_frac   | 0.219        |
+|    levelup_pick2_frac   | 0.0965       |
+|    levelup_pick3_frac   | 0.00322      |
+|    levelups_per_run     | 3.11         |
+|    survived_best        | 510          |
+|    survived_max100      | 433          |
+|    survived_mean        | 258          |
+------------------------------------------
+----------------------------------------
+| bc/                     |            |
+|    coef                 | 0.885      |
+|    nll                  | 0.74       |
+| pool/                   |            |
+|    actor_frozen         | 0          |
+|    restarts             | 0          |
+|    starved_s            | 9.86       |
+|    steps                | 587776     |
+|    steps_per_s          | 1.23e+03   |
+|    train_frac           | 0.0782     |
+| rollout/                |            |
+|    ep_len_mean          | 2.62e+03   |
+|    ep_rew_mean          | 55.2       |
+| time/                   |            |
+|    fps                  | 1227       |
+|    iterations           | 41         |
+|    time_elapsed         | 478        |
+|    total_timesteps      | 587776     |
+| train/                  |            |
+|    approx_kl            | 0.00458955 |
+|    clip_fraction        | 0.033      |
+|    clip_range           | 0.2        |
+|    entropy_loss         | -0.786     |
+|    explained_variance   | 0.552      |
+|    learning_rate        | 0.0001     |
+|    loss                 | 0.00405    |
+|    n_updates            | 160        |
+|    policy_gradient_loss | -0.00508   |
+|    value_loss           | 0.0426     |
+| vs/                     |            |
+|    died_frac            | 1          |
+|    kills_mean           | 300        |
+|    level_mean           | 4.12       |
+|    levelup_pick0_frac   | 0.679      |
+|    levelup_pick1_frac   | 0.221      |
+|    levelup_pick2_frac   | 0.0962     |
+|    levelup_pick3_frac   | 0.00321    |
+|    levelups_per_run     | 3.12       |
+|    survived_best        | 510        |
+|    survived_max100      | 435        |
+|    survived_mean        | 261        |
+----------------------------------------
+------------------------------------------
+| bc/                     |              |
+|    coef                 | 0.882        |
+|    nll                  | 0.738        |
+| pool/                   |              |
+|    actor_frozen         | 0            |
+|    restarts             | 0            |
+|    starved_s            | 9.86         |
+|    steps                | 602112       |
+|    steps_per_s          | 1.23e+03     |
+|    train_frac           | 0.0782       |
+| rollout/                |              |
+|    ep_len_mean          | 2.64e+03     |
+|    ep_rew_mean          | 55.1         |
+| time/                   |              |
+|    fps                  | 1231         |
+|    iterations           | 42           |
+|    time_elapsed         | 488          |
+|    total_timesteps      | 602112       |
+| train/                  |              |
+|    approx_kl            | 0.0038904333 |
+|    clip_fraction        | 0.036        |
+|    clip_range           | 0.2          |
+|    entropy_loss         | -0.748       |
+|    explained_variance   | 0.533        |
+|    learning_rate        | 0.0001       |
+|    loss                 | 0.0329       |
+|    n_updates            | 164          |
+|    policy_gradient_loss | -0.00351     |
+|    value_loss           | 0.0963       |
+| vs/                     |              |
+|    died_frac            | 1            |
+|    kills_mean           | 295          |
+|    level_mean           | 4.1          |
+|    levelup_pick0_frac   | 0.684        |
+|    levelup_pick1_frac   | 0.216        |
+|    levelup_pick2_frac   | 0.0968       |
+|    levelup_pick3_frac   | 0.00323      |
+|    levelups_per_run     | 3.1          |
+|    survived_best        | 510          |
+|    survived_max100      | 454          |
+|    survived_mean        | 263          |
+------------------------------------------
+interrupted: saving interrupted.zip

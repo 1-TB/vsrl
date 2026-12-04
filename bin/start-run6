@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Start run6 on FlowZ from the behaviour-cloned teacher policy (detached; log in train.log).
+#   value network trains alone for the first 25 updates (~90k steps), then gentle PPO:
+#   lr 1e-4 and entropy 0.003 so the copied behaviour isn't washed out.
+set -e
+cd ~/vsrl/py
+mkdir -p "$HOME/vsrl/train/run6"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak
+setsid nohup .venv/bin/python -u atrain.py --name run6 --init "${BC:-$HOME/vsrl/train/bc6/bc.zip}" --vf-warmup 25 \
+  --lr 1e-4 --ent 0.003 --steps 30000000 --slots 14 --spares 4 --device cpu --torch-threads 2 \
+  --enc 3 --chest 2.0 --unlock base \
+  >> "$HOME/vsrl/train/run6/train.log" 2>&1 < /dev/null &
+echo "run6 started (pid $!)"

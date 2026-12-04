@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# run20 on FlowZ: run19's weights (obs v4, mod 0.7.1) with rewards aimed at what the user saw (2026-12-03): runs into
+# enemies, gives up on chests, runs in one direction and ends up under-leveled.
+#   gamma 0.999 -> 0.9995: weighs ~200 s ahead instead of ~100 s, so running away at minute 3 is linked to the
+#     under-leveled death at minute 7-8 (bin/ana/moves2.py: run18 straight-runners lvl 4.3 at 5:00, 3% reach 10:00;
+#     area-holders lvl 7.4, 36%).
+#   alive 0.2 -> 0.1 + alive-hp 0.1 (x HP fraction): same pay at full HP, but a hit costs pay for the rest of the run
+#     until healed (py/hits.py on 64.2M-v1: 53% of hits while moving toward an enemy, 30% when boxed in).
+#   chest 5 -> 12 (about half a level).
+# --init --init-value keeps policy, value head and return stats; atrain caps the return-stat count when gamma changes.
+set -e
+cd ~/vsrl/py
+mkdir -p "$HOME/vsrl/train/run20"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak OPENBLAS_NUM_THREADS=1
+setsid nohup .venv/bin/python -u atrain.py --name run20 --init "$HOME/vsrl/train/run19/stopped-for-run20.zip" --init-value \
+  --n-steps 1024 --batch 4096 --lr 5e-5 --ent 0.003 --gamma 0.9995 --steps 40000000 --slots 14 --spares 4 --device cpu --torch-threads 2 \
+  --alive 0.1 --alive-hp 0.1 --xp 0 --level-bonus 0 --progress 27 --kill 0.03 --damage 10 --heal 10 --death 50 --rew-clip 100 --chest 12 --evo 10 \
+  --enc 4 --unlock base --mod-encode --levelup evo \
+  >> "$HOME/vsrl/train/run20/train.log" 2>&1 < /dev/null &
+echo "run20 started (pid $!)"

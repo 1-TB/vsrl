@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Browser view of a trained model playing one live game at a chosen speed: http://<this PC>:8078 (py/watch.py).
+#   watch-server          start (once; prints the address)      watch-server stop      stop it and its game
+set -e
+W=$HOME/vsrl/watch
+mkdir -p "$W"
+pid=$(cat "$W/pid" 2>/dev/null || true)
+if [ "${1:-}" = stop ]; then
+  [ -n "$pid" ] && kill "$pid" 2>/dev/null && echo "stopped watch server $pid" || echo "not running"
+  sleep 3
+  exit 0
+fi
+if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then echo "already running (pid $pid): http://$(hostname -I | awk '{print $1}'):8078"; exit 0; fi
+cd "$HOME/vsrl/py"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+setsid nohup ../py/.venv/bin/python -u watch.py "$@" >> "$W/server.log" 2>&1 < /dev/null &
+echo $! > "$W/pid"
+echo "watch server: http://$(hostname -I | awk '{print $1}'):8078 (pid $!)"

@@ -1,0 +1,57 @@
+{
+ "name": "137.0M-v2",
+ "decisions": 137016874,
+ "about": "Antonio, Mad Forest, movement + level-up picks by the policy (pick outputs, 13 actions), with the user's 27 account PowerUp ranks. run25 checkpoint ppo_24982720 (its best stretch; run25 slipped afterwards and was stopped at 34.3M), saved 2026-12-04.",
+ "lineage": [
+  [
+   "64.2M-v1",
+   "run18 final; run19 started from it (run18/stopped-for-run19.zip, since deleted)",
+   64188506
+  ],
+  [
+   "run19",
+   2918612
+  ],
+  [
+   "run20",
+   21703561
+  ],
+  [
+   "run21",
+   8380166
+  ],
+  [
+   "run22",
+   8524228
+  ],
+  [
+   "run23",
+   6319081
+  ],
+  [
+   "run24",
+   4143104
+  ],
+  [
+   "run24p",
+   239616
+  ],
+  [
+   "run25",
+   20600000
+  ]
+ ],
+ "settings": {
+  "enc": 4,
+  "levelup": "agent",
+  "pick_outputs": true,
+  "unlock": "base",
+  "powerups": "POWER:5,MOVESPEED:2,DURATION:1,SPEED:1,REGEN:4,GREED:2,MAGNET:2,COOLDOWN:1,MAXHEALTH:3,LUCK:1,ARMOR:1,AREA:1,AMOUNT:1,GROWTH:2",
+  "frame_skip": 3,
+  "step": 0.033333335,
+  "step_note": "run19-run24p trained at 1/60 x frame skip 6; run25 at 1/30 x 3 (same 10 decisions per game-second)",
+  "gamma": 0.9995,
+  "rewards": "alive 0.1/s + 0.1/s x HP fraction, progress 27/level, kill 0.03, damage 200 per HP bar for the first 300 s then 30, heal 10 per HP bar, death 50, chest 12, evo 10, normalised reward clip 100"
+ },
+ "eval": "training games, run25's 60 updates ending at 25.5M: 24:46 mean survival, 68% of runs reached 30:00 (died 0.32), level 67.7, kills 18392"
+}

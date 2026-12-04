@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Resume run11 from interrupted.zip (same rewards; anchor already 0). --mod-encode: games send encoded features (mod 0.6).
+# OPENBLAS_NUM_THREADS=1: the numpy actor multiplies 1-14 row matrices, where extra BLAS threads only add overhead.
+set -e
+cd ~/vsrl/py
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak OPENBLAS_NUM_THREADS=1
+setsid nohup .venv/bin/python -u atrain.py --name run11 --resume "$HOME/vsrl/train/run11/interrupted.zip" \
+  --n-steps 1024 --batch 4096 --lr 1e-4 --ent 0.003 --steps 30000000 --slots 14 --spares 4 --device cpu --torch-threads 2 \
+  --alive 0.2 --xp 0 --level-bonus 0 --progress 15 --kill 0.03 --damage 10 --heal 10 --death 50 --rew-clip 100 --chest 5 --evo 10 \
+  --enc 3 --unlock base --mod-encode \
+  >> "$HOME/vsrl/train/run11/train.log" 2>&1 < /dev/null &
+echo "run11 resumed (pid $!)"

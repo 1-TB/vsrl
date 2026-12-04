@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# vs-run for the RunPod trial pod (user vs); same interface as vs-run:  vs-run-pod <id> [seconds] [game args...]
+# No per-copy compositor: every copy uses the shared virtual display :99 (VSRL_DISPLAY) where the Steam client runs,
+# and with VSRL_NOGFX=1 (as in training on FlowZ) draws nothing (-nographics). VSRL_* variables pass through.
+# BepInEx is loaded exactly as run_bepinex.sh would (Doorstop preload), as in vs-run-flatpak.
+set -euo pipefail
+id=${1:?usage: vs-run-pod <id> [seconds] [game args...]}; shift
+secs=${1:-0}; [[ $# -gt 0 ]] && shift
+root=$HOME/vsrl
+gamedir=${VSRL_GAME_DIR:-$root/game}
+size=${VSRL_SIZE:-640x360}; w=${size%x*}; h=${size#*x}
+export VSRL_RENDER_EVERY=${VSRL_RENDER_EVERY:-0}
+gfxargs=(); [[ "${VSRL_NOGFX:-0}" == 1 ]] && gfxargs=(-nographics)
+logfile="$root/runs/$id-unity.log"
+mkdir -p "$root/runs" "$root/profile/config"
+cleanup() { [[ -n "${game_pid:-}" ]] && kill -9 "$game_pid" 2>/dev/null || true; }
+trap cleanup EXIT INT TERM
+cd "$gamedir"
+env -u WAYLAND_DISPLAY DISPLAY="${VSRL_DISPLAY:-:99}" XDG_CONFIG_HOME="$root/profile/config" \
+  VSRL_HEADLESS=1 VSRL_KSM_SELF=${VSRL_KSM_SELF:-1} VSRL_LOG="${VSRL_LOG:-$root/runs/$id.jsonl}" \
+  DOORSTOP_ENABLED=1 DOORSTOP_TARGET_ASSEMBLY="$PWD/BepInEx/core/BepInEx.Preloader.dll" \
+  DOORSTOP_IGNORE_DISABLED_ENV=0 DOORSTOP_BOOT_CONFIG_OVERRIDE= DOORSTOP_MONO_DLL_SEARCH_PATH_OVERRIDE= \
+  DOORSTOP_MONO_DEBUG_ENABLED=0 DOORSTOP_MONO_DEBUG_SUSPEND=0 DOORSTOP_MONO_DEBUG_ADDRESS=127.0.0.1:10000 \
+  DOORSTOP_CLR_RUNTIME_CORECLR_PATH=.so DOORSTOP_CLR_CORLIB_DIR= \
+  LD_LIBRARY_PATH="$PWD/:${LD_LIBRARY_PATH:-}" LD_PRELOAD="libdoorstop.so${LD_PRELOAD:+:$LD_PRELOAD}" \
+  ./VampireSurvivors.exe -screen-width "$w" -screen-height "$h" -screen-fullscreen 0 \
+  -job-worker-count "${VSRL_JOB_WORKERS:-1}" -logFile "$logfile" "${gfxargs[@]}" "$@" >/dev/null 2>&1 &
+game_pid=$!
+if [[ "$secs" -gt 0 ]]; then
+  for _ in $(seq "$secs"); do kill -0 $game_pid 2>/dev/null || break; sleep 1; done
+else
+  wait $game_pid || true
+fi

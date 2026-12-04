@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# threadprof <pid> [secs]: CPU% per thread name over an interval (from /proc).
+pid=$1; secs=${2:-5}; tck=$(getconf CLK_TCK)
+snap() { for t in /proc/$pid/task/*; do [ -r $t/stat ] || continue; n=$(<$t/comm); s=$(<$t/stat); s=${s##*) }; set -- $s; echo "${t##*/} $(( ${12} + ${13} )) $n"; done; }
+a=$(snap); sleep $secs; b=$(snap)
+join <(echo "$a" | sort -k1,1) <(echo "$b" | sort -k1,1) | awk -v s=$secs -v t=$tck '{d=($4-$2)/t/s*100; name=$3; sub(/[0-9]+$/,"#",name); sum[name]+=d; cnt[name]++} END{for(n in sum) if(sum[n]>=1) printf "%6.1f%%  %-24s x%d\n", sum[n], n, cnt[n]}' | sort -rn

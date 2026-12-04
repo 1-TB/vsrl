@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# run24p on the RunPod trial pod (2026-12-03, root; 32 vCPU cpu5c "5 GHz" class, 64 GB): run24 continued from its
+# newest FlowZ checkpoint (--resume: weights, optimizer, return stats) with run24's exact settings, to measure the
+# pod's training speed against FlowZ (~750-1,150 decisions/s with 17 slots + 4 spares on 24 threads).
+#   start-run24p <checkpoint.zip>        (SLOTS / SPARES override the copy counts)
+set -e
+ck=${1:?usage: start-run24p <checkpoint.zip>}
+cd ~/vsrl/py
+# Pod game copy only: incremental GC off. With it on, ~30-93% of launches on the EPYC pod crashed in Mono's
+# GC_mark_some during start-up (1% on FlowZ); off: 24/24 clean. Only changes how memory is collected.
+bc=$HOME/vsrl/game/VampireSurvivors_Data/boot.config
+if grep -q '^gc-max-time-slice' "$bc"; then grep -v '^gc-max-time-slice' "$bc" > "$bc.tmp" && mv "$bc.tmp" "$bc"; fi
+mkdir -p "$HOME/vsrl/train/run24p"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-pod OPENBLAS_NUM_THREADS=1 VSRL_NOGFX=${VSRL_NOGFX:-1}
+export VSRL_OFFLINE=1  # no Steam client on the pod (user's decision 2026-12-03; mod 8b7b07e4+)
+export VSRL_POWERUPS="POWER:5,MOVESPEED:2,DURATION:1,SPEED:1,REGEN:4,GREED:2,MAGNET:2,COOLDOWN:1,MAXHEALTH:3,LUCK:1,ARMOR:1,AREA:1,AMOUNT:1,GROWTH:2"
+setsid nohup .venv/bin/python -u atrain.py --name run24p --resume "$ck" \
+  --n-steps 1024 --batch 4096 --lr 5e-5 --ent 0.003 --gamma 0.9995 --steps 40000000 --slots "${SLOTS:-26}" --spares "${SPARES:-4}" \
+  --device cpu --torch-threads 2 \
+  --alive 0.1 --alive-hp 0.1 --xp 0 --level-bonus 0 --progress 27 --kill 0.03 --damage 30 --damage-early 200 --early-secs 300 \
+  --heal 10 --death 50 --rew-clip 100 --chest 12 --evo 10 \
+  --enc 4 --unlock base --mod-encode --levelup agent --pick-outputs \
+  >> "$HOME/vsrl/train/run24p/train.log" 2>&1 < /dev/null &
+echo "run24p started (pid $!)"

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# run19 on FlowZ: observation v4 (mod 0.7, VsRl/Obs4.cs): + walls (grid + 16 rays), own projectiles/hitboxes grid, weapon
+# readiness, per-enemy HP/damage/speed/size/XP/passes-walls/ranged, enemy HP by direction, gem XP values and gem XP by
+# direction, off-screen gems, vacuum/rosary/orologion pickups, XP progress, HP change, own velocity, player stats, destructibles.
+# Starts from run18's final weights widened with zero weights on the 814 new inputs (plays exactly like run18 at first);
+# value head and return stats kept (--init-value; rewards unchanged). lr 5e-5 so the new inputs can grow. Else as run18.
+#   Why: watching run18 (user, 2026-12-03): it gets stuck on obstacles it cannot walk through and dies. v3 had no terrain.
+set -e
+cd ~/vsrl/py
+mkdir -p "$HOME/vsrl/train/run19"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak OPENBLAS_NUM_THREADS=1
+setsid nohup .venv/bin/python -u atrain.py --name run19 --init "$HOME/vsrl/train/run18/stopped-for-run19.zip" --init-value \
+  --n-steps 1024 --batch 4096 --lr 5e-5 --ent 0.003 --gamma 0.999 --steps 30000000 --slots 14 --spares 4 --device cpu --torch-threads 2 \
+  --alive 0.2 --xp 0 --level-bonus 0 --progress 27 --kill 0.03 --damage 10 --heal 10 --death 50 --rew-clip 100 --chest 5 --evo 10 \
+  --enc 4 --unlock base --mod-encode --levelup evo \
+  >> "$HOME/vsrl/train/run19/train.log" 2>&1 < /dev/null &
+echo "run19 started (pid $!)"

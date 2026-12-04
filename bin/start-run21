@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# run21 on FlowZ: run20's weights, but the model chooses its own level-ups (user's choice, 2026-12-03).
+# Why: of runs reaching 7:00 in run20, 44% die in minute 7-8 and HP at 7:00 decides it; survivors held Garlic
+# (74% vs 46% survival through minute 7-8), Pummarola/REGEN (80% vs 51%) and Laurel far more often, while the
+# mod's "evo" picker takes every new weapon first, so builds are wide and shallow (items level 1.1-1.6 at 7:00).
+#   --levelup agent --pick-outputs: 4 new policy outputs for the offered options, zero-initialised, so picks start
+#     uniform over what is offered (run20's net gave option 0 probability 1.0 when asked: picks used to share the
+#     move outputs, which may also be why runs 6-15's own picks were mostly whip upgrades).
+#   apool now pays the move that triggered a level-up for its own frames, so a pick is judged only by what follows.
+#   Everything else = run20 (gamma 0.9995, same rewards), so the value head and return stats carry over.
+set -e
+cd ~/vsrl/py
+mkdir -p "$HOME/vsrl/train/run21"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak OPENBLAS_NUM_THREADS=1
+setsid nohup .venv/bin/python -u atrain.py --name run21 --init "$HOME/vsrl/train/run20/stopped-for-run21.zip" --init-value \
+  --n-steps 1024 --batch 4096 --lr 5e-5 --ent 0.003 --gamma 0.9995 --steps 40000000 --slots 14 --spares 4 --device cpu --torch-threads 2 \
+  --alive 0.1 --alive-hp 0.1 --xp 0 --level-bonus 0 --progress 27 --kill 0.03 --damage 10 --heal 10 --death 50 --rew-clip 100 --chest 12 --evo 10 \
+  --enc 4 --unlock base --mod-encode --levelup agent --pick-outputs \
+  >> "$HOME/vsrl/train/run21/train.log" 2>&1 < /dev/null &
+echo "run21 started (pid $!)"

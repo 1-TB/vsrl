@@ -1,0 +1,7 @@
+{"name": "64.2M-v1", "decisions": 64188506,
+ "about": "Antonio, Mad Forest, movement policy (level-ups picked by the mod, evo). Run18 final weights, saved 2026-12-03 07:24.",
+ "lineage": [["bc6", "behaviour cloning of the scripted teacher (30 epochs); run11 also used a 399,585-sample teacher anchor for its first 2M steps", 0],
+             ["run11", 7285547], ["run13", 4945852], ["run14", 20801816], ["run15", 5440322], ["run16", 4800000], ["run17", 9000000], ["run18", 11914969]],
+ "settings": {"enc": 3, "levelup": "evo", "unlock": "base", "frame_skip": 6, "step": 0.016666666666666666, "gamma": 0.999,
+              "rewards": "alive 0.2/s, progress 27/level, kill 0.03, damage 10 + heal 10 per HP bar, death 50, chest 5, evo 10"},
+ "eval": "training games at the end of run18 (last 10 per slot): 7:32 mean survival (20-21M window), level 6.85, kills 586; 22% of games past 10:00"}

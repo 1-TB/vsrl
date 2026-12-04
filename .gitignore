@@ -1,0 +1,22 @@
+# Never commit the game, its decompiled code or third-party binaries
+game*/
+gameref/
+decomp/
+BepInEx/
+*.dll
+*.pdb
+# Build and Python leftovers
+mod/VsRl/bin/
+mod/VsRl/obj/
+__pycache__/
+.venv/
+*.bak
+*.bak-*
+# Training output (keep only models/ and history/)
+train/
+runs/
+ckpt/
+ppo_*/
+demos/
+*.npz
+*.jsonl.gz

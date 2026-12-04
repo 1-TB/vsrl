@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# vs-run for hosts where Steam is the Flatpak (FlowZ). Same interface as vs-run:
+#
+#   vs-run-flatpak <id> [seconds] [extra game args...]
+#
+# The private 640x360 headless sway runs inside the "vsrl-box" distrobox (Arch, sway + Xwayland);
+# the game runs inside the already-running Flatpak Steam's sandbox via `flatpak enter`, so the Steam
+# client is reachable exactly as for a game Steam itself launched. Inside the sandbox $HOME is Steam's
+# app folder; ~/vsrl on the host is a symlink into it, so /var/home/jordan/vsrl/... is the same path
+# on both sides. X is reached through Xwayland's abstract socket (the sandbox shares the host network
+# namespace). VSRL_* variables pass through; KSM opt-in is done by the mod (VSRL_KSM_SELF).
+set -euo pipefail
+id=${1:?usage: vs-run-flatpak <id> [seconds] [game args...]}; shift
+secs=${1:-0}; [[ $# -gt 0 ]] && shift
+root=/var/home/jordan/vsrl
+box=${VSRL_BOX:-vsrl-box}
+rt=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/vsrl-sway-$id
+size=${VSRL_SIZE:-640x360}
+export VSRL_RENDER_EVERY=${VSRL_RENDER_EVERY:-0}
+# VSRL_NOGFX=1: run with -nographics (Unity Null graphics device; needs mod >= 0.7.2 Headless.cs patches).
+gfxargs=(); [[ "${VSRL_NOGFX:-0}" == 1 ]] && gfxargs=(-nographics)
+
+logfile="$root/runs/$id-unity.log"
+cleanup() {
+  pkill -9 -f -- "-logFile $logfile" 2>/dev/null || true
+  # sway runs in the container (host-visible pid) under a `podman exec`; both carry the config path.
+  pkill -f -- "sway -c $rt/sway.conf" 2>/dev/null || true
+  for _ in $(seq 20); do pgrep -f -- "sway -c $rt/sway.conf" >/dev/null || break; sleep 0.1; done
+  pkill -9 -f -- "sway -c $rt/sway.conf" 2>/dev/null || true
+  [[ -n "${box_pid:-}" ]] && kill "$box_pid" 2>/dev/null || true
+  rm -rf "$rt"
+}
+trap cleanup EXIT INT TERM
+
+rm -rf "$rt"; mkdir -p -m 700 "$rt" "$root/runs" "$root/profile/config"
+cat > "$rt/sway.conf" <<EOF
+xwayland enable
+output HEADLESS-1 resolution $size
+default_border none
+exec sh -c 'echo "\$DISPLAY" > $rt/display'
+EOF
+# VSRL_NODISPLAY=1 (with VSRL_NOGFX=1): no private sway/Xwayland at all.
+if [[ "${VSRL_NODISPLAY:-0}" == 1 ]]; then
+  disp=""
+else
+distrobox enter "$box" -- env XDG_RUNTIME_DIR="$rt" WLR_BACKENDS=headless WLR_RENDERER=gles2 WLR_LIBINPUT_NO_DEVICES=1 \
+  sway -c "$rt/sway.conf" >"$rt/sway.log" 2>&1 </dev/null &
+box_pid=$!
+for _ in $(seq 150); do [[ -s "$rt/display" ]] && break; kill -0 $box_pid 2>/dev/null || break; sleep 0.1; done
+[[ -s "$rt/display" ]] || { echo "vs-run-flatpak[$id]: sway failed:" >&2; cat "$rt/sway.log" >&2; exit 1; }
+disp=$(<"$rt/display")
+fi
+
+inst=$(flatpak ps --columns=instance,application | awk '/com\.valvesoftware\.Steam/{print $1; exit}')
+[[ -n "$inst" ]] || { echo "vs-run-flatpak[$id]: Flatpak Steam is not running" >&2; exit 1; }
+w=${size%x*}; h=${size#*x}
+mapfile -t passenv < <(env | grep -E '^VSRL_' | grep -v -E '^VSRL_(GAME_DIR|LOG|UNITY_LOG|BOX|VS_RUN)=' || true)
+gamedir=${VSRL_GAME_DIR:-$root/game}
+flatpak enter "$inst" env WAYLAND_DISPLAY=vsrl-no-wayland HOME=/var/home/jordan DISPLAY="$disp" XDG_CONFIG_HOME="$root/profile/config" \
+  VSRL_HEADLESS=1 VSRL_KSM_SELF=1 VSRL_LOG="${VSRL_LOG:-$root/runs/$id.jsonl}" "${passenv[@]}" \
+  sh -c '
+    # BepInEx run_bepinex.sh needs `file`, which the sandbox runtime lacks; set what it would export.
+    cd "$1" && shift
+    # VSRL_MONO_OPTS -> MONO_ENV_OPTIONS (Mono runtime options, e.g. JIT optimizations)
+    [ -n "${VSRL_MONO_OPTS:-}" ] && export MONO_ENV_OPTIONS="$VSRL_MONO_OPTS"
+    export DOORSTOP_ENABLED=1 DOORSTOP_TARGET_ASSEMBLY="$PWD/BepInEx/core/BepInEx.Preloader.dll" \
+      DOORSTOP_IGNORE_DISABLED_ENV=0 DOORSTOP_BOOT_CONFIG_OVERRIDE= DOORSTOP_MONO_DLL_SEARCH_PATH_OVERRIDE= \
+      DOORSTOP_MONO_DEBUG_ENABLED=0 DOORSTOP_MONO_DEBUG_SUSPEND=0 DOORSTOP_MONO_DEBUG_ADDRESS=127.0.0.1:10000 \
+      DOORSTOP_CLR_RUNTIME_CORECLR_PATH=.so DOORSTOP_CLR_CORLIB_DIR= \
+      LD_LIBRARY_PATH="$PWD/:${LD_LIBRARY_PATH:-}" LD_PRELOAD="libdoorstop.so${LD_PRELOAD:+:$LD_PRELOAD}"
+    exec ./VampireSurvivors.exe "$@"' sh "$gamedir" \
+  -screen-width "$w" -screen-height "$h" -screen-fullscreen 0 -job-worker-count "${VSRL_JOB_WORKERS:-1}" \
+  -logFile "$logfile" "${gfxargs[@]}" "$@" >/dev/null 2>&1 &
+game_pid=$!
+
+if [[ "$secs" -gt 0 ]]; then
+  for _ in $(seq "$secs"); do kill -0 $game_pid 2>/dev/null || break; sleep 1; done
+else
+  wait $game_pid || true
+fi

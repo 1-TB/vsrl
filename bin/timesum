@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+# timesum <jsonl...>: mean fps / frame_ms / logic_ms while playing, survived t in [30, 200].
+import sys, json
+for f in sys.argv[1:]:
+    t = [e for e in map(json.loads, open(f)) if e["ev"] == "tick" and e.get("game") == "GameStatePlaying" and 30 <= e.get("t", 0) <= 200 and "logic_ms" in e]
+    if not t: print(f, "no data"); continue
+    m = lambda k: sum(e[k] for e in t) / len(t)
+    print(f"{f.split('/')[-1]:<12} fps={m('fps'):5.0f} frame_ms={m('frame_ms'):5.2f} logic_ms={m('logic_ms'):5.2f} other_ms={m('frame_ms')-m('logic_ms'):5.2f} enemies={m('enemies'):4.0f} n={len(t)}")

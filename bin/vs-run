@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Run one bot copy of Vampire Survivors on its own private, invisible display.
+#
+#   vs-run <id> [seconds] [extra game args...]
+#
+# Each <id> gets its own headless sway (GPU-rendered, Xwayland on, no input devices, one 640x360
+# output) so every copy sees the same 16:9 screen and nothing appears on, or can see, the desktop.
+# VSRL_* environment variables pass through to the mod; the log defaults to ~/vsrl/runs/<id>.jsonl.
+# Unity prefs go to ~/vsrl/profile/config, never ~/.config/unity3d (the real game's).
+set -euo pipefail
+id=${1:?usage: vs-run <id> [seconds] [game args...]}; shift
+secs=${1:-0}; [[ $# -gt 0 ]] && shift
+root=$HOME/vsrl
+game_dir=${VSRL_GAME_DIR:-$root/game}   # e.g. ~/vsrl/game-dev for experiments while training runs
+rt=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/vsrl-sway-$id
+size=${VSRL_SIZE:-640x360}
+# Unity job workers are capped at 1 per copy (VSRL_JOB_WORKERS): with the default pool, a dozen copies
+# spent ~25% of the CPU spinning in the kernel; the cap gave +62% total throughput, same gameplay.
+# Never draw during normal play (VSRL_RENDER_EVERY=0); menus and popups still draw. Game logic only
+# needs the camera to exist for its play-area geometry. Validated equal to drawing every frame
+# (kills/level at 5 and 10 min); needs mod >= 0.3.0, whose game clock fixes the popup race that
+# faster frames exposed. Early game ~+45% frames/s vs drawing every 8th frame.
+export VSRL_RENDER_EVERY=${VSRL_RENDER_EVERY:-0}
+
+cleanup() {
+  [[ -n "${game_pid:-}" ]] && kill -9 "$game_pid" 2>/dev/null || true
+  [[ -n "${sway_pid:-}" ]] && kill "$sway_pid" 2>/dev/null || true
+  for _ in $(seq 30); do kill -0 "${sway_pid:-0}" 2>/dev/null || break; sleep 0.1; done
+  rm -rf "$rt"
+}
+trap cleanup EXIT INT TERM
+
+mkdir -p "$root/runs" "$root/profile/config"
+
+# VSRL_DESKTOP=1: watch mode. A normal-speed 1280x720 window on the user's own desktop (no private
+# sway), drawing every frame. Needs the desktop's DISPLAY, defaulting to :0.
+if [[ "${VSRL_DESKTOP:-0}" == 1 ]]; then
+  trap - EXIT INT TERM
+  cd "$game_dir"
+  exec env -u WAYLAND_DISPLAY DISPLAY="${DISPLAY:-:0}" XDG_CONFIG_HOME="$root/profile/config" \
+    VSRL_STEP="${VSRL_STEP:-0}" VSRL_RENDER_EVERY=1 VSRL_LOG="${VSRL_LOG:-$root/runs/$id.jsonl}" \
+    ./run_bepinex.sh -screen-width 1280 -screen-height 720 -screen-fullscreen 0 \
+    -logFile "${VSRL_UNITY_LOG:-$root/runs/$id-unity.log}" "$@"
+fi
+
+rm -rf "$rt"; mkdir -p -m 700 "$rt"
+cat > "$rt/sway.conf" <<EOF
+xwayland enable
+output HEADLESS-1 resolution $size
+default_border none
+exec sh -c 'echo "\$DISPLAY" > $rt/display'
+EOF
+r=gles2; [[ -e /dev/dri/renderD128 ]] || r=pixman
+XDG_RUNTIME_DIR=$rt WLR_BACKENDS=headless WLR_RENDERER=$r WLR_LIBINPUT_NO_DEVICES=1 \
+  sway --unsupported-gpu -c "$rt/sway.conf" >"$rt/sway.log" 2>&1 </dev/null &
+sway_pid=$!
+for _ in $(seq 100); do [[ -s "$rt/display" ]] && break; kill -0 $sway_pid 2>/dev/null || break; sleep 0.1; done
+[[ -s "$rt/display" ]] || { echo "vs-run[$id]: sway failed to start:" >&2; cat "$rt/sway.log" >&2; exit 1; }
+disp=$(<"$rt/display")
+
+mkdir -p "$root/runs" "$root/profile/config"
+w=${size%x*}; h=${size#*x}
+# Memory sharing between copies. VSRL_KSM=1 (default) opts the game's memory into kernel same-page
+# merging (prctl PR_SET_MEMORY_MERGE, inherited through exec); it only has an effect while KSM runs
+# (/sys/kernel/mm/ksm/run = 1). VSRL_NO_ASLR=1 also turns off address randomization for the game so
+# static data lands at the same addresses in every copy and more pages come out identical.
+wrap=()
+[[ "${VSRL_NO_ASLR:-0}" == 1 ]] && wrap+=(setarch "$(uname -m)" -R)
+[[ "${VSRL_KSM:-1}" == 1 ]] && wrap+=(python3 -I -c 'import ctypes,os,sys; ctypes.CDLL(None).prctl(67,1,0,0,0); os.execvp(sys.argv[1], sys.argv[1:])')
+cd "$game_dir"
+env -u WAYLAND_DISPLAY DISPLAY="$disp" XDG_CONFIG_HOME="$root/profile/config" VSRL_HEADLESS=1 \
+  VSRL_LOG="${VSRL_LOG:-$root/runs/$id.jsonl}" \
+  "${wrap[@]}" ./run_bepinex.sh -screen-width "$w" -screen-height "$h" -screen-fullscreen 0 \
+  -job-worker-count "${VSRL_JOB_WORKERS:-1}" \
+  -logFile "${VSRL_UNITY_LOG:-$root/runs/$id-unity.log}" "$@" >/dev/null 2>&1 &
+game_pid=$!
+
+if [[ "$secs" -gt 0 ]]; then
+  for _ in $(seq "$secs"); do kill -0 $game_pid 2>/dev/null || break; sleep 1; done
+else
+  wait $game_pid || true
+fi

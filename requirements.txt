@@ -1,0 +1,7 @@
+# Python 3.13; versions used for runs 19-25 (CPU-only torch: pip install torch --index-url https://download.pytorch.org/whl/cpu)
+torch==2.15.0
+stable-baselines3==2.9.2
+sb3-contrib==2.9.2
+gymnasium==1.4.0
+numpy==2.5.5
+tensorboard==2.21.0

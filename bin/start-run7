@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# run7 on FlowZ: BC init + teacher anchor, bigger rollouts, reward v2 (detached; log in train.log).
+#   reward v2: alive 0.1/s, 5 per level (continuous XP-bar progress, replaces raw XP + level bonus),
+#   kill 0.06, damage 2 per bar with healing paid back, death 5, chest 5, evolution 10.
+set -e
+cd ~/vsrl/py
+mkdir -p "$HOME/vsrl/train/run7"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak
+setsid nohup .venv/bin/python -u atrain.py --name run7 --init "$HOME/vsrl/train/bc6/bc.zip" --vf-warmup 15 \
+  --bc-data "$HOME/vsrl/demos/teacher-sel/*.npz" --bc-coef 1.0 --bc-decay 5000000 --bc-steps 16 \
+  --n-steps 1024 --batch 4096 --lr 1e-4 --ent 0.003 --steps 30000000 --slots 14 --spares 4 --device cpu --torch-threads 2 \
+  --alive 0.1 --xp 0 --level-bonus 0 --progress 5 --kill 0.06 --damage 2 --heal 2 --death 5 --chest 5 --evo 10 \
+  --enc 3 --unlock base \
+  >> "$HOME/vsrl/train/run7/train.log" 2>&1 < /dev/null &
+echo "run7 started (pid $!)"

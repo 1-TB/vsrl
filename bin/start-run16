@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# run16 on FlowZ: run15's weights with level-ups picked by the mod's evolution-aware logic instead of the policy
+# (detached; log in train.log).
+#   Why: run14/15 plateaued at ~5:30 / level ~5.7. Deterministic eval of run15 @4.2M (~80 games each): agent picks 332 s,
+#   mod (evo) picks 350 s mean, p10 120 -> 179 s, kills 462 -> 510, hits/min 8.1 -> 6.7, new items 2.3 -> 3.0. The policy
+#   mostly upgrades the whip; ~6 picks per run among ~3000 moves are too few to learn from. Movement learning only now.
+#   Else as run15 (24/level, gamma 0.999, damage/heal 10, warm-up 15).
+set -e
+cd ~/vsrl/py
+mkdir -p "$HOME/vsrl/train/run16"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak OPENBLAS_NUM_THREADS=1
+setsid nohup .venv/bin/python -u atrain.py --name run16 --init "$HOME/vsrl/train/run15/stopped-for-run16.zip" --vf-warmup 15 \
+  --n-steps 1024 --batch 4096 --lr 1e-4 --ent 0.003 --gamma 0.999 --steps 30000000 --slots 14 --spares 4 --device cpu --torch-threads 2 \
+  --alive 0.2 --xp 0 --level-bonus 0 --progress 24 --kill 0.03 --damage 10 --heal 10 --death 50 --rew-clip 100 --chest 5 --evo 10 \
+  --enc 3 --unlock base --mod-encode --levelup evo \
+  >> "$HOME/vsrl/train/run16/train.log" 2>&1 < /dev/null &
+echo "run16 started (pid $!)"

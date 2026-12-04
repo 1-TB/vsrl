@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VS RL – training status</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230;
+  --track: #cce3fd; --wash: rgba(37,125,224,0.08);
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --good-text: #006c10;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624;
+    --track: #0e3d7e; --wash: rgba(51,140,237,0.12);
+    --good-text: #53c556;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-2: #e76624;
+  --track: #0e3d7e; --wash: rgba(51,140,237,0.12);
+  --good-text: #53c556;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body.viz-root {
+  background: var(--page); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 1200px; margin: 0 auto; padding: 16px 16px 40px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+header h1 { font-size: 18px; font-weight: 600; margin: 0 8px 0 0; }
+select, button {
+  font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer;
+}
+button:hover, select:hover { background: var(--wash); }
+.spacer { flex: 1; }
+.muted { color: var(--text-secondary); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-1); font-weight: 500; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.grid { display: grid; gap: 12px; }
+.g-top { grid-template-columns: 1.2fr 1fr; }
+.g-kpi { grid-template-columns: repeat(4, 1fr); }
+.g-charts { grid-template-columns: 1fr 1fr; }
+.g-live { grid-template-columns: 1.3fr 1fr; }
+.g-bottom { grid-template-columns: 1fr 1fr; }
+@media (max-width: 760px) {
+  .g-top, .g-kpi, .g-charts, .g-live, .g-bottom { grid-template-columns: 1fr; }
+  .g-kpi { grid-template-columns: 1fr 1fr; }
+}
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+.card .sub { font-size: 12px; color: var(--text-secondary); margin: 0 0 10px; }
+.card-head { display: flex; align-items: baseline; gap: 8px; }
+.card-head .spacer { flex: 1; }
+.linkbtn { border: none; background: none; padding: 2px 4px; color: var(--text-secondary); font-size: 12px; text-decoration: underline; }
+.hero { font-size: 56px; font-weight: 600; line-height: 1.05; letter-spacing: -0.5px; margin: 6px 0 4px; }
+.tile-label { font-size: 12px; color: var(--text-secondary); }
+.tile-value { font-size: 26px; font-weight: 600; margin-top: 2px; }
+.meter { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin: 10px 0 6px; }
+.meter > div { height: 100%; border-radius: 4px; background: var(--series-1); }
+.meters { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; }
+.meters .meter { margin: 0; }
+.big2 { font-size: 22px; font-weight: 600; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: 220px; overflow: visible; outline: none; }
+.chart svg:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; border-radius: 4px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin: 0 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+.key.ref { height: 0; background: none; border-top: 2px dashed var(--text-secondary); border-radius: 0; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 5; }
+.tip .row { display: flex; align-items: center; gap: 6px; }
+.tip strong { font-weight: 600; color: var(--text-primary); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font-weight: 500; color: var(--text-secondary); font-size: 12px; padding: 4px 8px 6px; border-bottom: 1px solid var(--grid); }
+td { padding: 5px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th { white-space: nowrap; }
+td.num, th.num { text-align: right; }
+tr.sel td { background: var(--wash); }
+tbody tr.click { cursor: pointer; }
+tbody tr.click:hover td { background: var(--wash); }
+.scroll { max-height: 440px; overflow: auto; }
+.shot { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; display: block; object-fit: contain; }
+pre, code { font: 12px/1.4 ui-monospace, "JetBrains Mono", monospace; }
+pre.cmd { background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  margin: 6px 0 0; white-space: pre-wrap; word-break: break-all; user-select: all; }
+.banner { border: 1px solid var(--critical); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: var(--surface-1); }
+.banner pre { margin: 6px 0 0; white-space: pre-wrap; }
+.stale { opacity: 0.55; transition: opacity .2s; }
+.state { display: inline-flex; align-items: center; gap: 6px; }
+.hpbar { width: 60px; height: 6px; border-radius: 3px; background: var(--track); display: inline-block; vertical-align: middle; overflow: hidden; margin-right: 6px; }
+.hpbar > i { display: block; height: 100%; background: var(--series-1); border-radius: 3px; }
+.mt { margin-top: 12px; }
+.section-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 22px 2px 8px; }
+.section-title h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.tile-ref { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.g-early, .g-stage { grid-template-columns: 1.25fr 1fr; }
+@media (max-width: 760px) { .g-stage { grid-template-columns: 1fr; } }
+details.early { margin-top: 22px; }
+details.early > summary { list-style: none; cursor: pointer; margin: 0 2px 8px; }
+details.early > summary::-webkit-details-marker { display: none; }
+details.early > summary h2::before { content: "▸ "; color: var(--text-secondary); }
+details.early[open] > summary h2::before { content: "▾ "; }
+.bar-label { font-size: 11px; }
+@media (max-width: 760px) { .g-early { grid-template-columns: 1fr; } }
+.noview { aspect-ratio: 16 / 9; border-radius: 8px; border: 1px dashed var(--axis); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 16px; color: var(--text-secondary); }
+.noview a, .card a { color: var(--series-1); }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+  <header>
+    <h1>Vampire Survivors RL</h1>
+    <select id="run" aria-label="Training run"></select>
+    <span id="status" class="pill"><span class="dot"></span><span>…</span></span>
+    <span class="spacer"></span>
+    <span id="updated" class="muted"></span>
+    <button id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+  </header>
+
+  <div id="errors" class="banner" hidden>
+    <strong>Errors in the training log</strong>
+    <pre id="errlines"></pre>
+  </div>
+
+  <div id="main">
+    <div class="grid g-top">
+      <div class="card">
+        <h2>Average survival</h2>
+        <p class="sub">Mean of the last 100 runs · 30:00 survives the stage</p>
+        <div class="hero" id="hero">–</div>
+        <div class="muted" id="hero-sub"></div>
+      </div>
+      <div class="card">
+        <h2>Training progress</h2>
+        <p class="sub" id="prog-sub">Decisions trained</p>
+        <div class="big2" id="prog-val">–</div>
+        <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="prog-meter"><div style="width:0%"></div></div>
+        <div class="muted" id="prog-eta"></div>
+        <div class="muted" id="setup-line"></div>
+      </div>
+    </div>
+
+    <div class="grid g-kpi mt">
+      <div class="card"><div class="tile-label">Best survival (last 100)</div><div class="tile-value" id="k-best100">–</div></div>
+      <div class="card"><div class="tile-label">Best survival ever</div><div class="tile-value" id="k-best">–</div></div>
+      <div class="card"><div class="tile-label">Mean level reached</div><div class="tile-value" id="k-level">–</div></div>
+      <div class="card"><div class="tile-label">Mean kills per run</div><div class="tile-value" id="k-kills">–</div></div>
+    </div>
+
+    <div class="section-title">
+      <h2>Beating the stage · goal: survive to 30:00</h2>
+      <span class="muted" id="stage-sub"></span>
+    </div>
+    <div class="grid g-kpi">
+      <div class="card"><div class="tile-label">Runs that cleared 30:00</div><div class="tile-value" id="s-clear">–</div><div class="tile-ref" id="s-clear-ref"></div></div>
+      <div class="card"><div class="tile-label">Runs reaching 20:00</div><div class="tile-value" id="s-reach20">–</div><div class="tile-ref" id="s-reach20-ref"></div></div>
+      <div class="card"><div class="tile-label">Runs reaching 15:00</div><div class="tile-value" id="s-reach15">–</div><div class="tile-ref" id="s-reach15-ref"></div></div>
+      <div class="card"><div class="tile-label">Median survival</div><div class="tile-value" id="s-median">–</div><div class="tile-ref" id="s-median-ref"></div></div>
+    </div>
+    <div class="grid g-stage mt">
+      <div class="card" id="c-stage-hist"></div>
+      <div class="card" id="c-stage-trend"></div>
+    </div>
+
+    <div class="section-title"><h2>Whole runs</h2></div>
+    <div class="grid g-charts">
+      <div class="card" id="c-surv"></div>
+      <div class="card" id="c-level"></div>
+      <div class="card" id="c-rew"></div>
+      <div class="card" id="c-rate"></div>
+    </div>
+
+    <div class="grid g-live mt">
+      <div class="card">
+        <div class="card-head"><h2>Game copies</h2><span class="spacer"></span><span class="muted" id="games-sum"></span></div>
+        <p class="sub">Select a row to watch it · spares wait pre-loaded at the start of a run</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Copy</th><th>State</th><th class="num">Game time</th><th class="num">Level</th><th>Health</th><th class="num">Enemies</th><th class="num">Runs</th></tr></thead>
+            <tbody id="games"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Live view</h2><span class="spacer"></span><button class="linkbtn" id="shot-toggle" type="button">Pause</button></div>
+        <p class="sub" id="shot-sub">Screenshot every 3 s, 640×360, drawn every 8th frame</p>
+        <img class="shot" id="shot" alt="Live view of the selected game copy">
+        <div class="noview" id="noview" hidden></div>
+      </div>
+    </div>
+
+    <div class="grid g-bottom mt">
+      <div class="card">
+        <h2>Recent runs</h2>
+        <p class="sub">Newest first, across all copies</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Ended</th><th>Copy</th><th class="num">Survived</th><th class="num">Level</th><th class="num">Kills</th></tr></thead>
+            <tbody id="eps"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Machine</h2>
+          <p class="sub" id="mach-sub"></p>
+          <div class="meters" id="meters"></div>
+        </div>
+        <div class="card mt">
+          <h2>Watch the model play</h2>
+          <p class="sub">The watch viewer runs its own game copy with graphics, at any speed, in the browser</p>
+          <div id="ckpts"></div>
+        </div>
+      </div>
+    </div>
+
+    <details class="early" id="early-box">
+      <summary class="section-title"><h2>Early game · health in the first 5 minutes</h2><span class="muted" id="early-sub"></span></summary>
+    <div class="grid g-kpi">
+      <div class="card"><div class="tile-label">Health at 5:00</div><div class="tile-value" id="e-hp5">–</div><div class="tile-ref" id="e-hp5-ref"></div></div>
+      <div class="card"><div class="tile-label">Runs at full health at 5:00</div><div class="tile-value" id="e-full5">–</div><div class="tile-ref" id="e-full5-ref"></div></div>
+      <div class="card"><div class="tile-label">Level at 5:00</div><div class="tile-value" id="e-lvl5">–</div><div class="tile-ref" id="e-lvl5-ref"></div></div>
+      <div class="card"><div class="tile-label">Runs alive at 5:00</div><div class="tile-value" id="e-reach5">–</div><div class="tile-ref" id="e-reach5-ref"></div></div>
+    </div>
+    <div class="grid g-early mt">
+      <div class="card" id="c-early-curve"></div>
+      <div class="card" id="c-early-hp5"></div>
+    </div>
+    <div class="grid g-charts mt">
+      <div class="card" id="c-early-full5"></div>
+      <div class="card" id="c-early-lvl5"></div>
+    </div>
+    </details>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, text) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const SVG = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs = {}) => { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+
+// ---------- formatting ----------
+const mmss = (s) => { if (s == null || isNaN(s)) return "–"; s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const compact = (n) => { if (n == null) return "–"; const a = Math.abs(n);
+  if (a >= 1e9) return (n / 1e9).toFixed(a >= 1e10 ? 0 : 1).replace(/\.0$/, "") + "B";
+  if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+  if (a >= 1e4) return (n / 1e3).toFixed(0) + "K";
+  return Math.round(n).toLocaleString(); };
+const num1 = (n) => n == null ? "–" : (Math.abs(n) >= 100 ? Math.round(n).toLocaleString() : n.toFixed(1));
+const dur = (s) => { if (s == null || !isFinite(s)) return "–"; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h}h ${m}m` : m ? `${m}m` : `${s}s`; };
+const ago = (t, now) => dur(now - t) + " ago";
+const bytes = (b) => b == null ? "–" : (b / 2 ** 30).toFixed(1) + " GB";
+
+// ---------- theme ----------
+const root = document.documentElement;
+const savedTheme = localStorage.getItem("vsrl-theme");
+if (savedTheme) root.dataset.theme = savedTheme;
+$("theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  localStorage.setItem("vsrl-theme", root.dataset.theme);
+  if (last) render(last);
+};
+
+// ---------- line chart (one axis; hover crosshair; keyboard; table view) ----------
+function niceTicks(min, max, count = 4) {
+  if (min === max) { max = min + 1; }
+  const span = max - min, raw = span / count, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => span / s <= count) || 10 * mag;
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, out = [];
+  for (let v = lo; v <= hi + step / 2; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+
+function timeTicks(min, max, count = 4) {
+  const span = Math.max(max - min, 1);
+  const step = [15, 30, 60, 120, 300, 600, 900, 1800].find((s) => span / s <= count) || 1800;
+  const out = [];
+  for (let v = Math.floor(min / step) * step; v <= Math.ceil(max / step) * step + step / 2; v += step) out.push(v);
+  return out;
+}
+
+const chartState = {};
+function lineChart(card, cfg) {
+  // cfg: {id, title, sub, series:[{name, cssVar, points:[[x,y]]}], yFmt, zeroBase, yMax, refs:[{label, value}],
+  //       xFmt, xName (table header), xTip (tooltip heading), xTime (minute ticks), xTicks}
+  let st = chartState[cfg.id];
+  if (!st) {
+    st = chartState[cfg.id] = { showTable: false, hoverIdx: null };
+    card.replaceChildren();
+    const head = el("div", { class: "card-head" });
+    head.append(el("h2", {}, cfg.title), el("span", { class: "spacer" }));
+    const btn = el("button", { class: "linkbtn", type: "button" }, "Table");
+    btn.onclick = () => { st.showTable = !st.showTable; btn.textContent = st.showTable ? "Chart" : "Table"; draw(); };
+    head.append(btn);
+    st.subEl = el("p", { class: "sub" }, cfg.sub);
+    card.append(head, st.subEl);
+    st.legend = el("div", { class: "legend" });
+    st.box = el("div", { class: "chart" });
+    st.table = el("div", { class: "scroll" });
+    card.append(st.legend, st.box, st.table);
+    new ResizeObserver(() => draw()).observe(st.box);
+  }
+  st.cfg = cfg;
+  function draw() {
+    const c = st.cfg, cs = getComputedStyle(document.body);
+    const col = (v) => cs.getPropertyValue(v).trim();
+    st.subEl.textContent = c.sub;
+    // legend only for >= 2 series
+    st.legend.replaceChildren();
+    st.legend.hidden = c.series.length < 2;
+    for (const s of c.series) {
+      const sp = el("span"); const k = el("span", { class: "key" }); k.style.background = `var(${s.cssVar})`;
+      sp.append(k, document.createTextNode(s.name)); st.legend.append(sp);
+    }
+    st.box.hidden = st.showTable; st.table.hidden = !st.showTable;
+    if (st.showTable) {
+      const t = el("table"), thead = el("thead"), hr = el("tr");
+      hr.append(el("th", {}, c.xName || "Decisions"), ...c.series.map((s) => el("th", { class: "num" }, s.name)));
+      thead.append(hr); t.append(thead);
+      const tb = el("tbody"), base = c.series[0].points;
+      for (let i = base.length - 1; i >= Math.max(0, base.length - 30); i--) {
+        const tr = el("tr"); tr.append(el("td", {}, (c.xFmt || compact)(base[i][0])));
+        for (const s of c.series) tr.append(el("td", { class: "num" }, s.points[i] ? c.yFmt(s.points[i][1]) : "–"));
+        tb.append(tr);
+      }
+      t.append(tb); st.table.replaceChildren(t);
+      for (const r of c.refs || []) st.table.append(el("p", { class: "muted" }, `${r.label}: ${c.yFmt(r.value)} (reference)`));
+      return;
+    }
+    const W = Math.max(st.box.clientWidth, 200), H = 220, m = { l: 46, r: 58, t: 10, b: 24 };
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: "0", role: "img", "aria-label": `${c.title} chart; use the arrow keys to read values` });
+    const pts = c.series.flatMap((s) => s.points);
+    if (!pts.length) { st.box.replaceChildren(el("p", { class: "muted" }, "No data yet")); return; }
+    const refs = c.refs || [];
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]).concat(refs.map((r) => r.value), c.yMax != null ? [c.yMax] : []);
+    const xmin = Math.min(...xs), xmax = Math.max(...xs);
+    const yt = (c.timeAxis ? timeTicks : niceTicks)(c.zeroBase ? Math.min(0, ...ys) : Math.min(...ys), Math.max(...ys));
+    const ymin = yt[0], ymax = yt[yt.length - 1];
+    const X = (x) => m.l + (xmax === xmin ? 0 : (x - xmin) / (xmax - xmin)) * (W - m.l - m.r);
+    const Y = (y) => m.t + (1 - (y - ymin) / (ymax - ymin || 1)) * (H - m.t - m.b);
+    for (const v of yt) {
+      svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: col(v === ymin ? "--axis" : "--grid"), "stroke-width": 1, "shape-rendering": "crispEdges" }));
+      const tx = sv("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: col("--text-secondary") });
+      tx.textContent = c.yFmt(v); svg.append(tx);
+    }
+    for (const v of (c.xTime ? timeTicks : niceTicks)(xmin, xmax, c.xTicks || 4)) {
+      if (v < xmin || v > xmax) continue;
+      const tx = sv("text", { x: X(v), y: H - 6, "text-anchor": "middle", "font-size": 11, fill: col("--text-secondary") });
+      tx.textContent = (c.xFmt || compact)(v); svg.append(tx);
+    }
+    // Reference levels: a dashed line in secondary ink, labelled in place (dashed = "threshold", unlike the grid).
+    for (const r of refs) {
+      const y = Y(r.value);
+      svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: col("--text-secondary"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
+      const tx = sv("text", { x: m.l + 6, y: y - 6, "font-size": 11, fill: col("--text-secondary"), stroke: col("--surface-1"), "stroke-width": 3, "paint-order": "stroke" });
+      tx.textContent = `${r.label} ${c.yFmt(r.value)}`; svg.append(tx);
+    }
+    const ends = [];
+    for (const s of c.series) {
+      if (!s.points.length) continue;
+      const d = s.points.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+      if (c.series.length === 1) {
+        const by = Y(Math.min(Math.max(0, ymin), ymax)).toFixed(1); // fill to zero, or the axis floor
+        const a = d + `L${X(s.points.at(-1)[0]).toFixed(1)},${by}L${X(s.points[0][0]).toFixed(1)},${by}Z`;
+        svg.append(sv("path", { d: a, fill: col(s.cssVar), "fill-opacity": 0.1, stroke: "none" }));
+      }
+      svg.append(sv("path", { d, fill: "none", stroke: col(s.cssVar), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+      const lp = s.points.at(-1);
+      svg.append(sv("circle", { cx: X(lp[0]), cy: Y(lp[1]), r: 4, fill: col(s.cssVar), stroke: col("--surface-1"), "stroke-width": 2 }));
+      ends.push({ y: Y(lp[1]), x: X(lp[0]), text: c.yFmt(lp[1]) });
+    }
+    // Direct end labels unless they would collide (then legend + tooltip carry it).
+    const collide = ends.length > 1 && Math.abs(ends[0].y - ends[1].y) < 14;
+    if (!collide) for (const e of ends) {
+      const tx = sv("text", { x: e.x + 8, y: e.y + 4, "font-size": 12, "font-weight": 600, fill: col("--text-primary") });
+      tx.textContent = e.text; svg.append(tx);
+    }
+    // Hover layer: crosshair + one tooltip listing every series.
+    const cross = sv("line", { y1: m.t, y2: H - m.b, stroke: col("--axis"), "stroke-width": 1, visibility: "hidden" });
+    svg.append(cross);
+    const tip = el("div", { class: "tip" }); tip.hidden = true;
+    const base = c.series[0].points;
+    const show = (i) => {
+      if (i == null || !base[i]) { cross.setAttribute("visibility", "hidden"); tip.hidden = true; return; }
+      st.hoverIdx = i;
+      const x = X(base[i][0]);
+      cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+      tip.replaceChildren(el("div", { class: "muted" }, c.xTip ? c.xTip(base[i][0]) : `${compact(base[i][0])} decisions`));
+      for (const s of c.series) {
+        const row = el("div", { class: "row" }); const k = el("span", { class: "key" }); k.style.background = `var(${s.cssVar})`;
+        row.append(k, el("strong", {}, s.points[i] ? c.yFmt(s.points[i][1]) : "–"), el("span", { class: "muted" }, s.name));
+        tip.append(row);
+      }
+      for (const r of refs) {
+        const row = el("div", { class: "row" }); const k = el("span", { class: "key ref" });
+        row.append(k, el("strong", {}, c.yFmt(r.value)), el("span", { class: "muted" }, r.label));
+        tip.append(row);
+      }
+      tip.hidden = false;
+      const bw = st.box.clientWidth, tw = tip.offsetWidth;
+      tip.style.left = `${Math.min(Math.max(x / W * bw + 12, 0), bw - tw)}px`; tip.style.top = "8px";
+    };
+    const nearest = (px) => { let best = 0, bd = Infinity; base.forEach((p, i) => { const d = Math.abs(X(p[0]) - px); if (d < bd) { bd = d; best = i; } }); return best; };
+    const hit = sv("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" });
+    hit.addEventListener("pointermove", (ev) => { const r = svg.getBoundingClientRect(); show(nearest((ev.clientX - r.left) * W / r.width)); });
+    hit.addEventListener("pointerleave", () => { st.hoverIdx = null; show(null); });
+    svg.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      const i = st.hoverIdx == null ? base.length - 1 : Math.min(base.length - 1, Math.max(0, st.hoverIdx + (ev.key === "ArrowRight" ? 1 : -1)));
+      show(i);
+    });
+    svg.addEventListener("blur", () => { st.hoverIdx = null; show(null); });
+    svg.append(hit);
+    st.box.replaceChildren(svg, tip);
+  }
+  draw();
+}
+
+// ---------- bar chart ----------
+function barChart(card, cfg) {
+  // cfg: {id, title, sub, yFmt, bars:[{label, value, note}]}
+  let st = chartState[cfg.id];
+  if (!st) {
+    st = chartState[cfg.id] = { showTable: false, hoverIdx: null };
+    card.replaceChildren();
+    const head = el("div", { class: "card-head" });
+    head.append(el("h2", {}, cfg.title), el("span", { class: "spacer" }));
+    const btn = el("button", { class: "linkbtn", type: "button" }, "Table");
+    btn.onclick = () => { st.showTable = !st.showTable; btn.textContent = st.showTable ? "Chart" : "Table"; draw(); };
+    head.append(btn);
+    st.subEl = el("p", { class: "sub" });
+    card.append(head, st.subEl);
+    st.box = el("div", { class: "chart" });
+    st.table = el("div", { class: "scroll" });
+    card.append(st.box, st.table);
+    new ResizeObserver(() => draw()).observe(st.box);
+  }
+  st.cfg = cfg;
+  function draw() {
+    const c = st.cfg, cs = getComputedStyle(document.body);
+    const col = (v) => cs.getPropertyValue(v).trim();
+    st.subEl.textContent = c.sub;
+    st.box.hidden = st.showTable; st.table.hidden = !st.showTable;
+    if (st.showTable) {
+      const t = el("table"), thead = el("thead"), hr = el("tr");
+      hr.append(el("th", {}, "Survived"), el("th", { class: "num" }, "Share"), el("th", { class: "num" }, "Runs"));
+      thead.append(hr); t.append(thead);
+      const tb = el("tbody");
+      for (const b of c.bars) { const tr = el("tr"); tr.append(el("td", {}, b.label), el("td", { class: "num" }, c.yFmt(b.value)), el("td", { class: "num" }, b.note)); tb.append(tr); }
+      t.append(tb); st.table.replaceChildren(t);
+      return;
+    }
+    if (!c.bars.length) { st.box.replaceChildren(el("p", { class: "muted" }, "No data yet")); return; }
+    const W = Math.max(st.box.clientWidth, 200), H = 220, m = { l: 46, r: 8, t: 18, b: 26 };
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: "0", role: "img", "aria-label": `${c.title} chart; use the arrow keys to read values` });
+    const yt = niceTicks(0, Math.max(0.05, ...c.bars.map((b) => b.value)));
+    const ymax = yt[yt.length - 1];
+    const Y = (y) => m.t + (1 - y / ymax) * (H - m.t - m.b);
+    for (const v of yt) {
+      svg.append(sv("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: col(v === 0 ? "--axis" : "--grid"), "stroke-width": 1, "shape-rendering": "crispEdges" }));
+      const tx = sv("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: col("--text-secondary") });
+      tx.textContent = c.yFmt(v); svg.append(tx);
+    }
+    const slot = (W - m.l - m.r) / c.bars.length, bw = Math.max(6, Math.min(48, slot - 2 - slot * 0.3)), y0 = Y(0), r = 4;
+    const tip = el("div", { class: "tip" }); tip.hidden = true;
+    const marks = [];
+    c.bars.forEach((b, i) => {
+      const x = m.l + i * slot + (slot - bw) / 2, y = Y(b.value), h = y0 - y;
+      const rr = Math.min(r, h / 2, bw / 2);
+      const d = h <= 0.5 ? null : `M${x},${y0}V${y + rr}Q${x},${y} ${x + rr},${y}H${x + bw - rr}Q${x + bw},${y} ${x + bw},${y + rr}V${y0}Z`;
+      const mark = d ? sv("path", { d, fill: col("--series-1") }) : null;
+      if (mark) svg.append(mark);
+      marks.push(mark);
+      const v = sv("text", { x: x + bw / 2, y: y - 5, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: col("--text-primary") });
+      v.textContent = c.yFmt(b.value); svg.append(v);
+      const lab = sv("text", { x: x + bw / 2, y: H - 8, "text-anchor": "middle", class: "bar-label", fill: col("--text-secondary") });
+      lab.textContent = b.label; svg.append(lab);
+    });
+    const show = (i) => {
+      marks.forEach((mk, k) => mk && mk.setAttribute("fill-opacity", i == null || k === i ? 1 : 0.45));
+      if (i == null) { tip.hidden = true; return; }
+      st.hoverIdx = i;
+      const b = c.bars[i];
+      tip.replaceChildren(el("div", { class: "muted" }, b.label), el("div", { class: "row" }));
+      tip.lastChild.append(el("strong", {}, c.yFmt(b.value)), el("span", { class: "muted" }, b.note));
+      tip.hidden = false;
+      const bwPx = st.box.clientWidth, x = (m.l + (i + 0.5) * slot) / W * bwPx;
+      tip.style.left = `${Math.min(Math.max(x + 12, 0), bwPx - tip.offsetWidth)}px`; tip.style.top = "8px";
+    };
+    c.bars.forEach((b, i) => {
+      const hit = sv("rect", { x: m.l + i * slot, y: m.t, width: slot, height: H - m.t - m.b, fill: "transparent" });
+      hit.addEventListener("pointerenter", () => show(i));
+      hit.addEventListener("pointerleave", () => { st.hoverIdx = null; show(null); });
+      svg.append(hit);
+    });
+    svg.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      const n = c.bars.length;
+      show(st.hoverIdx == null ? 0 : Math.min(n - 1, Math.max(0, st.hoverIdx + (ev.key === "ArrowRight" ? 1 : -1))));
+    });
+    svg.addEventListener("blur", () => { st.hoverIdx = null; show(null); });
+    st.box.replaceChildren(svg, tip);
+  }
+  draw();
+}
+
+// ---------- data ----------
+let last = null, runName = null, selectedGame = null, shotPaused = false;
+
+async function loadRuns() {
+  const runs = await (await fetch("/api/runs")).json();
+  const sel = $("run"), cur = sel.value || runName;
+  sel.replaceChildren(...runs.map((r) => el("option", { value: r.name }, r.name + (r.running ? " (running)" : ""))));
+  runName = runs.some((r) => r.name === cur) ? cur : (runs[0] && runs[0].name);
+  if (runName) sel.value = runName;
+}
+$("run").onchange = () => { runName = $("run").value; selectedGame = null; for (const k in chartState) delete chartState[k]; refresh(); };
+
+async function refresh() {
+  if (!runName) { await loadRuns(); if (!runName) return; }
+  $("main").classList.add("stale");
+  try {
+    const r = await fetch(`/api/status?run=${encodeURIComponent(runName)}`);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    last = d; render(d);
+  } catch (e) {
+    $("updated").textContent = "Can't reach the dashboard server: " + e.message;
+  } finally {
+    $("main").classList.remove("stale");
+  }
+}
+
+function setStatus(d) {
+  const pill = $("status"), dot = pill.querySelector(".dot"), label = pill.querySelector("span:last-child");
+  const staleFor = d.last_update ? d.now - d.last_update : Infinity;
+  if (d.running && staleFor < 300) { dot.style.background = "var(--good)"; label.textContent = `✓ Training · PID ${d.pid}`; }
+  else if (d.running) { dot.style.background = "var(--warning)"; label.textContent = `⚠ Running, no new data for ${dur(staleFor)}`; }
+  else { dot.style.background = "var(--axis)"; label.textContent = "■ Stopped"; }
+}
+
+function render(d) {
+  setStatus(d);
+  const L = d.latest, S = d.series;
+  $("updated").textContent = d.last_update ? `Last training update ${ago(d.last_update, d.now)}` : "";
+  // errors
+  $("errors").hidden = !d.errors.length; $("errlines").textContent = d.errors.join("\n");
+  // hero + KPIs
+  $("hero").textContent = mmss(L["vs/survived_mean"]);
+  const sv0 = S["vs/survived_mean"];
+  if (sv0 && sv0.length > 5) {
+    const back = sv0[Math.max(0, sv0.length - 1 - Math.round(sv0.length / 4))];
+    const delta = L["vs/survived_mean"] - back[1];
+    $("hero-sub").textContent = `${delta >= 0 ? "▲" : "▼"} ${mmss(Math.abs(delta))} since ${compact(back[0])} decisions`;
+  } else $("hero-sub").textContent = "";
+  $("k-best100").textContent = mmss(L["vs/survived_max100"]);
+  $("k-best").textContent = mmss(L["vs/survived_best"]);
+  $("k-level").textContent = num1(L["vs/level_mean"]);
+  $("k-kills").textContent = num1(L["vs/kills_mean"]);
+  // progress
+  const frac = d.total ? Math.min(1, d.steps / d.total) : null;
+  $("prog-val").textContent = d.total ? `${compact(d.steps)} of ${compact(d.total)} (${(frac * 100).toFixed(1)}%)` : compact(d.steps);
+  $("prog-meter").firstElementChild.style.width = `${(frac || 0) * 100}%`;
+  $("prog-meter").setAttribute("aria-valuenow", ((frac || 0) * 100).toFixed(1));
+  const eta = d.running && d.rate && d.total ? (d.total - d.steps) / d.rate : null;
+  $("prog-eta").textContent = [d.rate ? `${Math.round(d.rate)} decisions/s (last 10 min)` : null, eta ? `about ${dur(eta)} to go` : null,
+    d.started ? `running ${dur(d.now - d.started)}` : null].filter(Boolean).join(" · ");
+  // charts
+  const pts = (k) => S[k] || [];
+  const B = d.baselines || {};
+  const refs = (k) => (B[k] ? [{ label: B[k].label || "Reference", value: B[k].value }] : []);
+  lineChart($("c-surv"), { id: "surv", title: "Survival time", sub: "Last 100 runs, by decisions trained", yFmt: mmss, zeroBase: true, timeAxis: true, refs: refs("vs/survived_mean"),
+    series: [{ name: "Mean", cssVar: "--series-1", points: pts("vs/survived_mean") }, { name: "Best", cssVar: "--series-2", points: pts("vs/survived_max100") }] });
+  lineChart($("c-level"), { id: "level", title: "Mean level reached", sub: "Last 100 runs", yFmt: (v) => v.toFixed(1), zeroBase: true, refs: refs("vs/level_mean"),
+    series: [{ name: "Level", cssVar: "--series-1", points: pts("vs/level_mean") }] });
+  lineChart($("c-rew"), { id: "rew", title: "Mean reward per run", sub: "What PPO maximizes (alive time, XP, damage, death)", yFmt: (v) => v.toFixed(1),
+    series: [{ name: "Reward", cssVar: "--series-1", points: pts("rollout/ep_rew_mean") }] });
+  lineChart($("c-rate"), { id: "rate", title: "Training speed", sub: "Decisions per second, average since start", yFmt: (v) => Math.round(v).toString(), zeroBase: true,
+    series: [{ name: "Decisions/s", cssVar: "--series-1", points: pts("pool/steps_per_s") }] });
+  renderStage(d);
+  renderEarly(d);
+  const su = d.setup;
+  $("setup-line").textContent = su ? (su.powerups ? `Account upgrades on (${su.powerups} ranks)` : "No account upgrades") : "";
+  renderGames(d); renderEpisodes(d); renderMachine(d); renderCkpts(d);
+}
+
+const pct = (v) => v == null ? "–" : `${Math.round(v * 100)}%`;
+const pctS = (v) => v == null ? "–" : v > 0 && v < 0.1 ? `${(v * 100).toFixed(1)}%` : `${Math.round(v * 100)}%`;  // small shares keep a decimal
+function renderStage(d) {
+  const S = d.stage || {}, R = S.recent, T = S.trend || {};
+  $("stage-sub").textContent = R ? `last ${R.n} runs (up to 20 per game copy) · ${S.clears} of ${S.runs} runs in this training run cleared the stage` +
+    (S.best != null ? ` · longest ${mmss(Math.min(S.best, 1800))}` : "") : "no finished runs yet";
+  const tile = (id, v, cnt) => { $(id).textContent = v == null ? "–" : pctS(v); $(id + "-ref").textContent = cnt == null ? "" : `${cnt} of ${R.n} runs`; };
+  const count = (c) => R ? R.hist.filter((h) => h.lo >= c).reduce((a, h) => a + h.count, 0) : null;
+  tile("s-clear", R && R.clear, count(1799));
+  tile("s-reach20", R && R.reach20, count(1200));
+  tile("s-reach15", R && R.reach15, count(900));
+  $("s-median").textContent = R ? mmss(R.median) : "–";
+  $("s-median-ref").textContent = R ? `half of the last ${R.n} runs lasted longer` : "";
+  barChart($("c-stage-hist"), { id: "stage-hist", title: "Where recent runs end", sub: R ? `Share of the last ${R.n} runs by how long they survived` : "",
+    yFmt: pctS, bars: R ? R.hist.map((h) => ({ label: h.label, value: h.count / R.n, note: `${h.count} runs` })) : [] });
+  const trendSub = (T.clear || []).length ? "Share of runs, rolling 150 runs, by decisions trained (approximate)"
+    : `Share of runs, rolling 150 runs: shown once 150 runs have finished (${S.runs || 0} so far)`;
+  lineChart($("c-stage-trend"), { id: "stage-trend", title: "Reaching the end over training", sub: trendSub,
+    yFmt: pctS, zeroBase: true, series: [{ name: "Reached 20:00", cssVar: "--series-1", points: T.reach20 || [] }, { name: "Cleared 30:00", cssVar: "--series-2", points: T.clear || [] }] });
+}
+function renderEarly(d) {
+  const E = d.early || {}, R = E.recent, F = E.ref;
+  const ru = E.ref_setup ? E.ref_setup.powerups : null, cu = d.setup ? d.setup.powerups : null;
+  const rn = E.ref_name && ru != null && cu != null && ru !== cu ? `${E.ref_name} (${ru ? "different upgrades" : "no upgrades"})` : E.ref_name;
+  const pen = (p) => p && p.early != null && p.early >= 0 ? `${p.early} before ${mmss(p.early_secs)}, ${p.damage} after` : p ? `${p.damage}` : null;
+  $("early-sub").textContent = [R ? `last ${R.n} runs (${E.runs} finished in this training run)` : "no finished runs yet",
+    E.penalty ? `damage penalty per health bar: ${pen(E.penalty)}` + (E.ref_penalty ? ` (${rn}: ${pen(E.ref_penalty)})` : "") : null]
+    .filter(Boolean).join(" · ");
+  const tile = (id, v, rv, fmt) => {
+    $(id).textContent = v == null ? "–" : fmt(v);
+    $(id + "-ref").textContent = rv == null || !rn ? "" : `${rn} at its end: ${fmt(rv)}`;
+  };
+  tile("e-hp5", R && R.hp5, F && F.hp5, pct);
+  tile("e-full5", R && R.full5, F && F.full5, pct);
+  tile("e-lvl5", R && R.lvl5, F && F.lvl5, (v) => v.toFixed(1));
+  tile("e-reach5", R && R.reach5, F && F.reach5, pct);
+  const T = E.trend || {};
+  const series = [{ name: `${d.name}, last ${R ? R.n : 0} runs`, cssVar: "--series-1", points: R ? R.curve : [] }];
+  if (F) series.push({ name: `${rn} at its end`, cssVar: "--series-2", points: F.curve });
+  lineChart($("c-early-curve"), { id: "early-curve", title: "Health through the first 5 minutes",
+    sub: "Average health of the runs still alive at each moment · a flat line at 100% means no damage taken",
+    yFmt: pct, zeroBase: true, yMax: 1, xFmt: mmss, xTime: true, xTicks: 5, xName: "Game time", xTip: (x) => `at ${mmss(x)} game time`,
+    series });
+  const ref = (v) => (v != null && rn ? [{ label: `${rn} at its end`, value: v }] : []);
+  const trendSub = "Rolling average of 150 runs, by decisions trained (approximate)";
+  lineChart($("c-early-hp5"), { id: "early-hp5", title: "Health at 5:00 over training", sub: trendSub, yFmt: pct, zeroBase: true, yMax: 1,
+    refs: ref(F && F.hp5), series: [{ name: "Health at 5:00", cssVar: "--series-1", points: T.hp5 || [] }] });
+  lineChart($("c-early-full5"), { id: "early-full5", title: "Runs at full health at 5:00", sub: trendSub, yFmt: pct, zeroBase: true,
+    refs: ref(F && F.full5), series: [{ name: "Full health at 5:00", cssVar: "--series-1", points: T.full5 || [] }] });
+  lineChart($("c-early-lvl5"), { id: "early-lvl5", title: "Level at 5:00 over training",
+    sub: "Should hold or rise while health improves · a drop means it is avoiding enemies instead of dodging them", yFmt: (v) => v.toFixed(1),
+    zeroBase: true, refs: ref(F && F.lvl5), series: [{ name: "Level at 5:00", cssVar: "--series-1", points: T.lvl5 || [] }] });
+}
+
+function renderGames(d) {
+  const tb = $("games"); tb.replaceChildren();
+  const counts = {};
+  if (!selectedGame || !d.games.some((g) => g.id === selectedGame && g.state !== "stopped")) {
+    const playing = d.games.filter((g) => g.state === "playing").sort((a, b) => (b.t || 0) - (a.t || 0));
+    selectedGame = playing[0] ? playing[0].id : (d.games[0] && d.games[0].id);
+  }
+  for (const g of d.games) {
+    counts[g.state] = (counts[g.state] || 0) + 1;
+    const tr = el("tr", { class: "click" + (g.id === selectedGame ? " sel" : ""), tabindex: "0" });
+    tr.onclick = tr.onkeydown = (ev) => { if (ev.type === "keydown" && ev.key !== "Enter") return; selectedGame = g.id; renderGames(last); updateShot(true); };
+    const state = el("span", { class: "state" }), dot = el("span", { class: "dot" });
+    dot.style.background = g.state === "playing" ? "var(--good)" : g.state === "stopped" ? "var(--critical)" : "var(--axis)";
+    state.append(dot, document.createTextNode(g.state));
+    const hp = el("td");
+    if (g.hp != null && g.maxhp) {
+      const bar = el("span", { class: "hpbar" }), fill = el("i"); fill.style.width = `${Math.max(0, Math.min(100, g.hp / g.maxhp * 100))}%`;
+      bar.append(fill); hp.append(bar, document.createTextNode(`${Math.round(g.hp)}/${Math.round(g.maxhp)}`));
+    } else hp.textContent = "–";
+    const live = g.state === "playing" || g.state === "popup";
+    tr.append(el("td", {}, g.id), el("td"), el("td", { class: "num" }, live ? mmss(g.t) : "–"), el("td", { class: "num" }, live && g.level != null ? String(g.level) : "–"),
+      hp, el("td", { class: "num" }, live && g.enemies != null ? String(g.enemies) : "–"), el("td", { class: "num" }, String(g.episodes)));
+    tr.children[1].append(state);
+    if (!live) hp.textContent = "–";
+    tb.append(tr);
+  }
+  $("games-sum").textContent = Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(" · ");
+}
+
+function renderEpisodes(d) {
+  const tb = $("eps"); tb.replaceChildren();
+  for (const e of d.episodes) {
+    const tr = el("tr");
+    tr.append(el("td", {}, ago(e.time, d.now)), el("td", {}, e.game), el("td", { class: "num" }, e.survived >= 1799 ? "30:00 ✓ cleared" : mmss(e.survived)),
+      el("td", { class: "num" }, String(e.level ?? "–")), el("td", { class: "num" }, String(e.kills ?? "–")));
+    tb.append(tr);
+  }
+  if (!d.episodes.length) { const tr = el("tr"); tr.append(el("td", { colspan: "5", class: "muted" }, "No finished runs yet")); tb.append(tr); }
+}
+
+function meterRow(box, label, pct, value) {
+  const bar = el("div", { class: "meter", role: "meter", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": pct == null ? "0" : pct.toFixed(0), "aria-label": label });
+  const fill = el("div"); fill.style.width = `${Math.max(0, Math.min(100, pct || 0))}%`;
+  fill.style.background = pct >= 95 ? "var(--critical)" : pct >= 85 ? "var(--warning)" : "var(--series-1)";
+  bar.append(fill);
+  box.append(el("span", {}, label), bar, el("span", { class: "muted" }, value + (pct >= 95 ? " ⚠ high" : "")));
+}
+
+function renderMachine(d) {
+  const m = d.machine || {}, box = $("meters"); box.replaceChildren();
+  if (m.error) { box.append(el("span", { class: "muted" }, m.error)); return; }
+  meterRow(box, "CPU", m.cpu, m.cpu == null ? "–" : `${Math.round(m.cpu)}% of ${m.ncpu} threads`);
+  if (m.mem_total) { const used = m.mem_total - m.mem_avail; meterRow(box, "Memory", used / m.mem_total * 100, `${bytes(used)} of ${bytes(m.mem_total)}`); }
+  if (m.gpu) {
+    meterRow(box, "GPU", m.gpu.util, `${Math.round(m.gpu.util)}%`);
+    meterRow(box, "GPU memory", m.gpu.mem_used / m.gpu.mem_total * 100, `${(m.gpu.mem_used / 1024).toFixed(1)} of ${(m.gpu.mem_total / 1024).toFixed(0)} GB`);
+  }
+  $("mach-sub").textContent = [`${m.games ?? 0} game processes using ${bytes(m.game_rss)}`, m.gpu ? `${m.gpu.temp}°C, ${Math.round(m.gpu.power)} W` : null,
+    m.load ? `load ${m.load[0].toFixed(1)}` : null].filter(Boolean).join(" · ");
+}
+
+const WATCH_URL = `http://${location.hostname}:8078/`;
+function renderCkpts(d) {
+  const box = $("ckpts"); box.replaceChildren();
+  const p = el("p"); p.append(el("a", { href: WATCH_URL, target: "_blank", rel: "noopener" }, "Open the watch viewer"),
+    document.createTextNode(" and pick this run's newest checkpoint."));
+  box.append(p);
+  if (!d.checkpoints.length) { box.append(el("p", { class: "muted" }, "No checkpoints yet (one every 100K decisions)")); return; }
+  const c = d.checkpoints[0];
+  box.append(el("div", { class: "muted" }, `Newest: ${c.steps ? compact(c.steps) + " decisions" : c.file.split("/").pop()}, saved ${ago(c.mtime, d.now)}`));
+}
+
+// ---------- live view ----------
+let shotTimer = null;
+function updateShot(now) {
+  if (shotPaused || !selectedGame || document.hidden) return;
+  const img = $("shot"), nv = $("noview");
+  const g = last && last.games.find((x) => x.id === selectedGame);
+  const headless = g && g.gfx === "Null";
+  img.hidden = headless; nv.hidden = !headless;
+  if (headless) {
+    $("shot-sub").textContent = `${selectedGame} runs without graphics`;
+    if (!nv.childElementCount) {
+      nv.append(el("strong", {}, "Training copies run headless: they don't draw anything"));
+      const p = el("div"); p.append(document.createTextNode("To see the model play, use the "),
+        el("a", { href: WATCH_URL, target: "_blank", rel: "noopener" }, "watch viewer"), document.createTextNode("."));
+      nv.append(p);
+    }
+    return;
+  }
+  const url = `/api/shot?game=${encodeURIComponent(selectedGame)}&t=${Date.now()}`;
+  const probe = new Image();
+  probe.onload = () => { img.src = probe.src; $("shot-sub").textContent = `${selectedGame} · screenshot every 3 s, 640×360`; };
+  probe.onerror = () => { $("shot-sub").textContent = `${selectedGame}: no live view (not running)`; };
+  probe.src = url;
+}
+$("shot-toggle").onclick = () => { shotPaused = !shotPaused; $("shot-toggle").textContent = shotPaused ? "Resume" : "Pause"; if (!shotPaused) updateShot(true); };
+
+const eb = $("early-box");
+eb.open = localStorage.getItem("vsrl-early-open") === "1";
+eb.addEventListener("toggle", () => localStorage.setItem("vsrl-early-open", eb.open ? "1" : "0"));
+
+(async () => {
+  await loadRuns();
+  await refresh();
+  updateShot(true);
+  setInterval(refresh, 5000);
+  setInterval(loadRuns, 30000);
+  shotTimer = setInterval(updateShot, 3000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(); updateShot(true); } });
+})();
+</script>
+</body>
+</html>

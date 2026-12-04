@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Resume run5 on FlowZ (detached; log appended to train.log).
+cd ~/vsrl/py || exit 1
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak
+setsid nohup .venv/bin/python -u atrain.py --name run5 --resume "$HOME/vsrl/train/run5/interrupted.zip" \
+  --steps 30000000 --slots 14 --spares 4 --device cpu --torch-threads 2 --enc 3 --chest 2.0 --unlock base \
+  >> "$HOME/vsrl/train/run5/train.log" 2>&1 < /dev/null &

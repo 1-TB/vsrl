@@ -1,0 +1,21 @@
+{
+ "name": "run2",
+ "steps": 10000000,
+ "slots": 12,
+ "spares": 3,
+ "device": "cpu",
+ "torch_threads": 2,
+ "frame_skip": 4,
+ "n_steps": 256,
+ "lr": 0.0003,
+ "gamma": 0.998,
+ "ent": 0.01,
+ "alive": 0.1,
+ "xp": 0.2,
+ "level_bonus": 1.0,
+ "damage": 1.0,
+ "death": 5.0,
+ "resume": null,
+ "base_port": 47810,
+ "started": 1796228948.002468
+}

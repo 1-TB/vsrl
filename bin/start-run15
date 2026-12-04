@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# run15 on FlowZ: run14's weights (stopped at ~21M, plateaued) with the level reward 30 -> 24 (detached; log in train.log).
+#   Why: run14 (30/level) beat run11 and the teacher on both survival and levelling, but from ~9M on traded survival
+#   (6:05 -> ~5:30) for levels (4.3 -> 5.7) and then plateaued for ~5M steps. run13 (15/level) hid. 24 sits between,
+#   aiming to recover survival (the user's first priority) while keeping most of the levelling. Else as run14.
+set -e
+cd ~/vsrl/py
+mkdir -p "$HOME/vsrl/train/run15"
+export VSRL_VS_RUN=$HOME/vsrl/bin/vs-run-flatpak OPENBLAS_NUM_THREADS=1
+setsid nohup .venv/bin/python -u atrain.py --name run15 --init "$HOME/vsrl/train/run14/stopped-for-run15.zip" --vf-warmup 15 \
+  --n-steps 1024 --batch 4096 --lr 1e-4 --ent 0.003 --gamma 0.999 --steps 30000000 --slots 14 --spares 4 --device cpu --torch-threads 2 \
+  --alive 0.2 --xp 0 --level-bonus 0 --progress 24 --kill 0.03 --damage 10 --heal 10 --death 50 --rew-clip 100 --chest 5 --evo 10 \
+  --enc 3 --unlock base --mod-encode \
+  >> "$HOME/vsrl/train/run15/train.log" 2>&1 < /dev/null &
+echo "run15 started (pid $!)"

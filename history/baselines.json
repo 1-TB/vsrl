@@ -1,0 +1,4 @@
+{
+  "vs/survived_mean": {"label": "Teacher", "value": 270, "note": "scripted teacher, sigma 0.10 settings (danger 0.75/1.0/1.5), 372 runs pooled"},
+  "vs/level_mean": {"label": "Teacher", "value": 4.2, "note": "scripted teacher, sigma 0.10 settings (danger 0.75/1.0/1.5), 372 runs pooled"}
+}

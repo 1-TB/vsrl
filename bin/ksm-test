@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# ksm-test <tag> <copies> <seconds> [extra env...]: run dev copies and sample their KSM merging.
+tag=$1; n=$2; secs=$3; shift 3
+for i in $(seq "$n"); do
+  env VSRL_GAME_DIR=$HOME/vsrl/game-dev VSRL_GOD=1 "$@" timeout -k 10 $((secs + 30)) ~/vsrl/bin/vs-run "$tag$i" "$secs" >/dev/null 2>&1 &
+done
+sleep 20
+pids=()
+for p in $(pgrep VampireSurviv); do [[ "$(readlink /proc/$p/cwd)" == "$HOME/vsrl/game-dev" ]] && pids+=($p); done
+pg=$(getconf PAGESIZE)
+for ((t = 20; t < secs; t += 30)); do
+  line="t=${t}s"
+  for p in "${pids[@]}"; do
+    [[ -r /proc/$p/ksm_stat ]] || continue
+    m=$(awk '/ksm_merging_pages/{print $2}' /proc/$p/ksm_stat); z=$(awk '/ksm_zero_pages/{print $2}' /proc/$p/ksm_stat)
+    pss=$(awk '/^Pss:/{print $2}' /proc/$p/smaps_rollup); anon=$(awk '/^RssAnon/{print $2}' /proc/$p/status)
+    line+=$(printf " | pid %s merged %4dMB zero %4dMB anon %4dMB pss %4dMB" $p $((m * pg / 1048576)) $((z * pg / 1048576)) $((anon / 1024)) $((pss / 1024)))
+  done
+  k=/sys/kernel/mm/ksm
+  echo "$line  [global shared $(( $(cat $k/pages_shared) * pg / 1048576 ))MB sharing $(( $(cat $k/pages_sharing) * pg / 1048576 ))MB zero $(( $(cat $k/ksm_zero_pages) * pg / 1048576 ))MB]"
+  sleep 30
+done
+wait

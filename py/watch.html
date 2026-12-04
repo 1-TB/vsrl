@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VS agent - watch</title>
+<style>
+  :root { --bg:#14161a; --panel:#1c1f25; --line:#2b2f37; --text:#e6e8eb; --muted:#9aa1ab; --accent:#4c8dff; --good:#3fb27f; --bad:#e5534b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, sans-serif; }
+  .wrap { display:flex; gap:16px; padding:16px; align-items:flex-start; flex-wrap:wrap; }
+  .stage { position:relative; width:1280px; max-width:100%; aspect-ratio:16/9; background:#000; border:1px solid var(--line); }
+  .stage img, .stage canvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+  .side { width:380px; display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px; }
+  h2 { font-size:13px; font-weight:600; color:var(--muted); margin:0 0 8px; text-transform:uppercase; letter-spacing:.04em; }
+  select, button { background:#262a32; color:var(--text); border:1px solid var(--line); border-radius:4px; padding:6px 10px; font:inherit; cursor:pointer; }
+  select { width:100%; }
+  button:hover { border-color:#4a505c; }
+  button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .stats { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; }
+  .stats div:nth-child(odd) { color:var(--muted); }
+  .hpbar { height:8px; background:#2b2f37; border-radius:4px; overflow:hidden; margin-top:4px; }
+  .hpbar > div { height:100%; background:var(--good); }
+  canvas.chart { width:100%; height:90px; display:block; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  td, th { padding:3px 4px; text-align:right; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; }
+  td:last-child, th:last-child { text-align:left; color:var(--muted); font-size:12px; }
+  .msg { color:#f0b44c; min-height:1.2em; }
+  .hint { color:var(--muted); font-size:12px; }
+  label { color:var(--muted); }
+  .field { display:block; margin:8px 0 4px; font-size:12px; }
+  .field:first-of-type { margin-top:0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="stage">
+      <img id="frame" alt="game view" src="/stream">
+      <canvas id="overlay" width="1280" height="720"></canvas>
+    </div>
+    <div class="hint" style="margin-top:6px">Keys: space play/pause, &rarr; one decision, 1-7 speed, r restart run. Overlay at the player: move probabilities (stay = ring), chosen move = white arrow.</div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h2>Model</h2>
+      <select id="models"></select>
+      <div class="row" style="margin-top:8px">
+        <button id="load">Load and play</button>
+        <label><input type="checkbox" id="stoch" checked> sample moves (as in training)</label>
+      </div>
+      <div class="hint" id="modelinfo" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2>Game</h2>
+      <label class="field" for="upgrades">Account upgrades</label>
+      <select id="upgrades">
+        <option value="trained">As in training</option>
+        <option value="on">On</option>
+        <option value="off">Off</option>
+      </select>
+      <label class="field" for="stagesel">Stage</label>
+      <select id="stagesel"></select>
+      <div class="hint" id="gameinfo" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <h2>Playback</h2>
+      <div class="row">
+        <button id="play">Play</button><button id="step">Step</button>
+        <button id="restart">Restart run</button><button id="close">Close game</button>
+      </div>
+      <div class="row" id="speeds" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px"><label><input type="checkbox" id="showpol" checked> policy overlay</label></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="card">
+      <h2>This run</h2>
+      <div class="stats">
+        <div>Time</div><div id="t">-</div>
+        <div>HP</div><div><span id="hp">-</span><div class="hpbar"><div id="hpfill" style="width:0"></div></div></div>
+        <div>Level</div><div id="level">-</div>
+        <div>Kills</div><div id="kills">-</div>
+        <div>Move</div><div id="move">-</div>
+        <div>Value</div><div id="value">-</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Value estimate over this run</h2>
+      <canvas class="chart" id="cv" width="712" height="180"></canvas>
+      <h2 style="margin-top:10px">HP over this run</h2>
+      <canvas class="chart" id="ch" width="712" height="180"></canvas>
+    </div>
+    <div class="card">
+      <h2>Finished runs</h2>
+      <table><thead><tr><th>Survived</th><th>Level</th><th>Kills</th><th>Model and game</th></tr></thead><tbody id="eps"></tbody></table>
+    </div>
+  </div>
+</div>
+<script>
+const SPEEDS = [[0.25,"0.25x"],[0.5,"0.5x"],[1,"1x"],[2,"2x"],[4,"4x"],[8,"8x"],[0,"Max"]];
+const MOVES = ["stay","right","up-right","up","up-left","left","down-left","down","down-right"];
+const $ = id => document.getElementById(id);
+let S = null, hist = [], lastT = 0, epCount = -1;
+
+async function post(obj) {
+  const r = await fetch("/api/control", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(obj)});
+  const j = await r.json(); if (j.error) $("msg").textContent = j.error;
+}
+function fmtT(s) { s = Math.floor(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+
+for (const [v,l] of SPEEDS) {
+  const b = document.createElement("button"); b.textContent = l; b.dataset.speed = v;
+  b.onclick = () => post({speed:v}); $("speeds").appendChild(b);
+}
+$("play").onclick = () => post({paused: !(S && !S.paused)});
+$("step").onclick = () => post({paused:true, step:true});
+$("restart").onclick = () => post({restart:true});
+$("close").onclick = () => post({close:true});
+$("stoch").onchange = e => post({stochastic:e.target.checked});
+$("upgrades").onchange = e => { hist = []; lastT = 0; post({upgrades:e.target.value}); e.target.blur(); };
+$("stagesel").onchange = e => { hist = []; lastT = 0; post({stage:e.target.value}); e.target.blur(); };
+let stagesFilled = false;
+function fillStages(stages) {
+  const sel = $("stagesel"), groups = {};
+  for (const [key, name, group] of stages) {
+    if (!groups[group]) { groups[group] = document.createElement("optgroup"); groups[group].label = group; sel.appendChild(groups[group]); }
+    const o = document.createElement("option"); o.value = key; o.textContent = name + (key === "FOREST" ? " (trained here)" : "");
+    groups[group].appendChild(o);
+  }
+  stagesFilled = true;
+}
+const upText = (n) => n ? `on (${n} ranks)` : "off";
+$("load").onclick = () => { hist = []; lastT = 0; post({model:$("models").value, paused:false}); };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === " ") { e.preventDefault(); $("play").click(); }
+  else if (e.key === "ArrowRight") $("step").click();
+  else if (e.key === "r") $("restart").click();
+  else if (e.key >= "1" && e.key <= "7") post({speed: SPEEDS[+e.key - 1][0]});
+});
+
+async function loadModels() {
+  const ms = await (await fetch("/api/models")).json();
+  const sel = $("models"), cur = sel.value; sel.innerHTML = "";
+  for (const m of ms) { const o = document.createElement("option"); o.value = m.path; o.textContent = m.label; sel.appendChild(o); }
+  if (cur) sel.value = cur;
+}
+
+function drawOverlay() {
+  const c = $("overlay"), g = c.getContext("2d"); g.clearRect(0,0,c.width,c.height);
+  if (!S || !S.view || !S.view.probs || !$("showpol").checked) return;
+  const cx = c.width/2, cy = c.height/2, p = S.view.probs, R = 150;
+  g.lineCap = "round";
+  for (let k = 1; k < 9; k++) {             // 8 directions; up is screen-up
+    const a = (k-1) * Math.PI/4, len = 22 + R * p[k];
+    g.strokeStyle = "rgba(76,141,255,0.85)"; g.lineWidth = 3 + 14 * p[k];
+    g.beginPath(); g.moveTo(cx + 20*Math.cos(a), cy - 20*Math.sin(a)); g.lineTo(cx + len*Math.cos(a), cy - len*Math.sin(a)); g.stroke();
+  }
+  g.strokeStyle = "rgba(76,141,255,0.85)"; g.lineWidth = 2 + 10 * p[0];
+  g.beginPath(); g.arc(cx, cy, 16, 0, 2*Math.PI); g.stroke();
+  const a = S.view.action;
+  if (a > 0) {
+    const ang = (a-1) * Math.PI/4, L = 60, x = cx + L*Math.cos(ang), y = cy - L*Math.sin(ang);
+    g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+    const h = 12; g.beginPath();
+    g.moveTo(x, y); g.lineTo(x - h*Math.cos(ang - 0.45), y + h*Math.sin(ang - 0.45));
+    g.moveTo(x, y); g.lineTo(x - h*Math.cos(ang + 0.45), y + h*Math.sin(ang + 0.45)); g.stroke();
+  }
+}
+
+function chart(id, pts, yi, fixed) {
+  const c = $(id), g = c.getContext("2d"), W = c.width, H = c.height, pad = 30;
+  g.clearRect(0,0,W,H);
+  if (pts.length < 2) return;
+  const t0 = pts[0][0], t1 = Math.max(pts[pts.length-1][0], t0 + 1);
+  let lo = fixed ? fixed[0] : Infinity, hi = fixed ? fixed[1] : -Infinity;
+  if (!fixed) for (const q of pts) { lo = Math.min(lo, q[yi]); hi = Math.max(hi, q[yi]); }
+  if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+  const X = t => pad + (W - pad - 8) * (t - t0) / (t1 - t0), Y = v => H - 18 - (H - 26) * (v - lo) / (hi - lo);
+  g.strokeStyle = "#2b2f37"; g.lineWidth = 1; g.fillStyle = "#9aa1ab"; g.font = "20px system-ui";
+  for (const v of [lo, hi]) { g.beginPath(); g.moveTo(pad, Y(v)); g.lineTo(W - 8, Y(v)); g.stroke(); }
+  g.fillText(fixed ? Math.round(hi*100) + "%" : hi.toFixed(1), 0, Y(hi) + 6);
+  g.fillText(fixed ? Math.round(lo*100) + "%" : lo.toFixed(1), 0, Y(lo));
+  g.fillText(fmtT(t0), pad, H); g.fillText(fmtT(t1), W - 60, H);
+  g.strokeStyle = yi === 1 ? "#4c8dff" : "#3fb27f"; g.lineWidth = 2.5; g.beginPath();
+  const step = Math.max(1, Math.floor(pts.length / 700));
+  for (let i = 0; i < pts.length; i += step) { const q = pts[i]; i ? g.lineTo(X(q[0]), Y(q[yi])) : g.moveTo(X(q[0]), Y(q[yi])); }
+  g.stroke();
+}
+
+async function poll() {
+  try {
+    const s = await (await fetch("/api/state?since=" + lastT)).json();
+    S = s;
+    if (s.episodes.length !== epCount) { if (epCount >= 0) { hist = []; } epCount = s.episodes.length; }
+    if (s.history.length) {
+      if (hist.length && s.history[0][0] < hist[hist.length-1][0] - 1) hist = [];
+      hist = hist.concat(s.history); lastT = hist[hist.length-1][0];
+      if (hist.length > 20000) hist = hist.slice(-20000);
+    }
+    $("play").textContent = s.paused ? "Play" : "Pause"; $("play").classList.toggle("on", !s.paused);
+    for (const b of $("speeds").children) b.classList.toggle("on", +b.dataset.speed === s.speed);
+    $("stoch").checked = s.stochastic;
+    $("msg").textContent = s.message || (s.paused && s.running ? "Paused." : "");
+    $("modelinfo").textContent = s.model ? `${s.model} - inputs v${s.enc}, level-ups: ${s.levelup || "evo"}, ` +
+      `trained with account upgrades ${upText(s.trained_ranks)}` : "No model loaded.";
+    if (!stagesFilled && s.stages) fillStages(s.stages);
+    const uo = $("upgrades").options;
+    uo[0].textContent = s.model ? `As in training (${s.trained_ranks ? s.trained_ranks + " ranks" : "off"})` : "As in training";
+    uo[1].textContent = `On (your ${s.account_ranks} ranks)`;
+    if (document.activeElement !== $("upgrades")) $("upgrades").value = s.upgrades;
+    if (document.activeElement !== $("stagesel")) $("stagesel").value = s.stage;
+    const names = Object.fromEntries((s.stages || []).map(x => [x[0], x[1]]));
+    $("gameinfo").textContent = (s.running && s.launched.stage
+      ? `Now playing: ${names[s.launched.stage] || s.launched.stage}, upgrades ${upText(s.launched.ranks)}. `
+      : "") + (s.stage !== "FOREST" ? "The model has only trained on Mad Forest." : "");
+    const v = s.view || {};
+    if (v.t !== undefined) {
+      $("t").textContent = fmtT(v.t); $("hp").textContent = `${Math.round(v.hp)} / ${Math.round(v.maxhp)}`;
+      $("hpfill").style.width = (100 * v.hp / v.maxhp).toFixed(1) + "%";
+      $("level").textContent = v.level; $("kills").textContent = v.kills;
+      $("move").textContent = v.levelup
+        ? `level-up: option ${v.action - (v.probs.length > MOVES.length ? MOVES.length : 0) + 1} (${Math.round(100 * v.probs[v.action])}%)`
+        : `${MOVES[v.action]} (${Math.round(100 * v.probs[v.action])}%)`;
+      $("value").textContent = v.value.toFixed(2);
+    }
+    $("eps").innerHTML = s.episodes.map(e => `<tr><td>${fmtT(e.survived)}</td><td>${e.level}</td><td>${e.kills}</td><td>${e.model}${e.stage ? `<br>${e.stage}, upgrades ${upText(e.ranks)}` : ""}</td></tr>`).join("");
+    drawOverlay(); chart("cv", hist, 1, null); chart("ch", hist, 2, [0, 1]);
+  } catch (e) { $("msg").textContent = "lost contact with the watch server"; }
+  setTimeout(poll, 120);
+}
+loadModels(); setInterval(loadModels, 60000); poll();
+$("frame").onerror = () => setTimeout(() => { $("frame").src = "/stream?" + Date.now(); }, 2000);
+</script>
+</body>
+</html>

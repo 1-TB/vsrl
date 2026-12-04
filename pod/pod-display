@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# User "vs" on the RunPod trial pod: virtual display :99 with the Steam client on it, and a password-protected
+# noVNC view of it on port 6080 for the one-time Steam login.
+#   pod-display            start Xvfb, Steam, VNC (VNC_PW=<8 chars> needed the first time)
+#   pod-display vnc-off    stop VNC/noVNC once Steam is logged in (Steam keeps running)
+set -euo pipefail
+export DISPLAY=:99
+if [ "${1:-}" = vnc-off ]; then pkill -u vs -x x11vnc || true; pkill -u vs -f websockify || true; echo "vnc off"; exit 0; fi
+if ! pgrep -u vs -x Xvfb >/dev/null; then
+  setsid nohup Xvfb :99 -screen 0 1280x800x24 -nolisten tcp > ~/xvfb.log 2>&1 < /dev/null &
+  sleep 2
+fi
+if ! pgrep -u vs -f "ubuntu12_32/steam" >/dev/null && ! pgrep -u vs -f "/usr/games/steam" >/dev/null; then
+  setsid nohup dbus-launch --exit-with-session steam -no-cef-sandbox > ~/steam.log 2>&1 < /dev/null &
+fi
+if [ ! -f ~/.vnc/passwd ]; then mkdir -p ~/.vnc; x11vnc -storepasswd "${VNC_PW:?set VNC_PW}" ~/.vnc/passwd >/dev/null; fi
+pgrep -u vs -x x11vnc >/dev/null || { setsid nohup x11vnc -display :99 -rfbauth ~/.vnc/passwd -localhost -forever -shared -rfbport 5900 > ~/x11vnc.log 2>&1 < /dev/null & }
+pgrep -u vs -f websockify >/dev/null || { setsid nohup websockify --web /usr/share/novnc 6080 localhost:5900 > ~/novnc.log 2>&1 < /dev/null & }
+echo "display up"
